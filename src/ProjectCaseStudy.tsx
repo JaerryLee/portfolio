@@ -1,4 +1,5 @@
 import { Icon } from './Icons'
+import { BannerEditor, CitationDemo } from './ProjectVisuals'
 import { blogPostUrl } from './links'
 import { featured, type Locale, type Project } from './projects'
 
@@ -20,16 +21,36 @@ export default function ProjectCaseStudy({ project, locale }: { project: Project
       <section>
         <h2>{ko ? '해결할 문제' : 'The challenge'}</h2>
         <p>{project.problem[locale]}</p>
+        {project.id === 'agp-wiki' && <CitationDemo locale={locale} />}
+        {project.id === 'vaetki' && <BannerEditor locale={locale} />}
         <figure>
+          {project.id === 'vaetki' && (
+            <h3 className="architecture-title">
+              {ko ? '배너 백엔드 처리 흐름' : 'Banner backend architecture'}
+            </h3>
+          )}
           <ol className="flow">
             {project.steps.map((step, i) => (
               <li key={step.en}>
-                {step[locale]}
+                <span>
+                  {step[locale]}
+                  {step.tool && <small>{step.tool}</small>}
+                </span>
                 {i < project.steps.length - 1 && <Icon name="right" />}
               </li>
             ))}
           </ol>
-          <figcaption>{ko ? '핵심 처리 과정을 요약한 개념도' : 'Simplified processing flow'}</figcaption>
+          {project.id === 'vaetki' ? (
+            <figcaption>
+              {ko
+                ? '작업 ID로 진행 상태를 추적하고 시안 버전을 확인한 뒤 결과를 저장합니다.'
+                : 'A job ID tracks progress. The design version is checked before saving.'}
+            </figcaption>
+          ) : (
+            <figcaption>
+              {ko ? '핵심 처리 과정을 요약한 개념도' : 'Simplified processing flow'}
+            </figcaption>
+          )}
         </figure>
       </section>
       <section>
@@ -54,9 +75,9 @@ export default function ProjectCaseStudy({ project, locale }: { project: Project
               {ko ? '설계 기록 읽기' : 'Engineering notes (KO)'} <Icon name="external" />
             </a>
           )}
-          {project.service && (
-            <a href={project.service} target="_blank" rel="noopener noreferrer">
-              {ko ? '서비스 방문' : 'Visit service'} <Icon name="external" />
+          {project.press && (
+            <a href={project.press} target="_blank" rel="noopener noreferrer">
+              {ko ? 'NC AI 공식 출시 자료' : 'NC AI launch announcement (KO)'} <Icon name="external" />
             </a>
           )}
         </div>

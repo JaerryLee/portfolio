@@ -59,4 +59,10 @@ python3 -m pip install reportlab fonttools brotli
 python3 scripts/build_pdfs.py
 ```
 
-대표작의 그림은 기능을 설명하기 위해 직접 구성한 SVG입니다. 실제 제품 화면 또는 사내 데이터가 포함되어 있지 않습니다. 웹과 PDF에 사용하는 Pretendard의 라이선스는 `public/pretendard-license.txt`에 있습니다.
+웹과 PDF에 사용하는 Pretendard의 라이선스는 `public/pretendard-license.txt`에 있습니다.
+
+## 대표 프로젝트 자료
+
+- Dainos Wiki의 인용 검증 예시는 가상 워크숍 문서로 구성했습니다. 원문 변경 전후의 동작을 `src/ProjectVisuals.tsx`에서 보여 줍니다.
+- VAETKI Commerce의 두 장면은 NC AI의 [공식 기능 소개 영상](https://commerce.vaetki.ai/commerce/static/intro/clip/ko/feature_3.mp4)에서 0.25초와 13.4초에 추출했습니다. 편집 화면은 [공식 배너 제작 가이드](https://commerce.vaetki.ai/ko/blog/guide-banner)의 2절 자료입니다. 출처 확인일은 2026년 12월 14일입니다.
+- 서비스 종료 후에도 화면이 표시되도록 위 자료를 `src/art/`에서 제공합니다. 웹사이트의 외부 링크는 [NC AI 공식 출시 자료](https://nc-ai.com/ko/newsroom/press/vaetki-commerce-launch)와 기술 블로그로 연결됩니다.

@@ -1,6 +1,3 @@
-import wiki from './art/wiki.svg'
-import commerce from './art/commerce.svg'
-
 export type Locale = 'ko' | 'en'
 export type Translation = Record<Locale, string>
 export const copy = (ko: string, en: string): Translation => ({ ko, en })
@@ -9,14 +6,13 @@ export type Project = {
   id: string
   title: string
   period: string
-  art?: string
   description: Translation
   role: Translation
   tech: string[]
   blogPost?: string
-  service?: string
+  press?: string
   problem: Translation
-  steps: Translation[]
+  steps: (Translation & { tool?: string })[]
   decisions: { title: Translation; text: Translation }[]
   result: Translation
 }
@@ -26,7 +22,6 @@ export const featured: Project[] = [
     id: 'agp-wiki',
     title: 'Dainos Wiki',
     period: '2026',
-    art: wiki,
     description: copy(
       '중단된 문서 수집을 복구하고 AI 답변에 인용된 문장을 원문과 대조하는 기능을 개발했습니다.',
       'I built recovery for interrupted document imports and checked AI citations against their original sources.',
@@ -81,7 +76,6 @@ export const featured: Project[] = [
     id: 'vaetki',
     title: 'VAETKI Commerce',
     period: '2026.02 – 2026.05',
-    art: commerce,
     description: copy(
       'AI 배너 생성·편집 백엔드를 개발하고, 후속 작업이 실패해도 완성된 시안을 보존하도록 구현했습니다.',
       'I built the AI banner backend so completed designs survive failures in later processing steps.',
@@ -89,16 +83,16 @@ export const featured: Project[] = [
     role: copy('팀 개발 · 배너 기능 백엔드', 'Team project · Banner generation and editing backend'),
     tech: ['FastAPI', 'Celery', 'Redis', 'MongoDB'],
     blogPost: 'vaetki-banner-backend',
-    service: 'https://commerce.vaetki.ai/ko',
+    press: 'https://nc-ai.com/ko/newsroom/press/vaetki-commerce-launch',
     problem: copy(
       '상품 이미지와 대화형 요청으로 마케팅 배너를 만들고 편집하는 기능입니다. 같은 시안을 두 번 편집했는데 첫 번째 요청이 늦게 끝나면 어떤 결과를 보여줘야 할까요? 배너는 저장됐는데 썸네일만 실패하면 어디서부터 다시 시작해야 할까요?',
       'This feature turns product images and prompts into editable banners. If the first of two edits finishes last, which design should the user see? If a thumbnail fails after the banner was saved, which step should run again?',
     ),
     steps: [
-      copy('요청 접수', 'Accept request'),
-      copy('비동기 생성', 'Run AI job'),
-      copy('시안 저장', 'Save design'),
-      copy('결과 알림', 'Notify client'),
+      { ...copy('요청 접수', 'Accept request'), tool: 'FastAPI' },
+      { ...copy('비동기 생성', 'Run AI job'), tool: 'Redis · Celery' },
+      { ...copy('시안 저장', 'Save design'), tool: 'MongoDB' },
+      { ...copy('결과 알림', 'Notify client'), tool: 'Socket.IO' },
     ],
     decisions: [
       {

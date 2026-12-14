@@ -4,7 +4,7 @@ import { background, campus, introduction } from './profileContent'
 import { blogUrl } from './links'
 import { Icon } from './Icons'
 import ProjectCaseStudy from './ProjectCaseStudy'
-import layers from './art/layers.svg'
+import { BannerComparison, CitationExample } from './ProjectVisuals'
 import './App.css'
 
 const base = import.meta.env.BASE_URL
@@ -16,8 +16,8 @@ const projects = [...featured, ...other]
 const newTab = { target: '_blank', rel: 'noopener noreferrer' }
 const sectionLinks = [
   ['projects', ko ? '프로젝트' : 'Projects'],
-  ['experience', ko ? '경력·학력' : 'Experience'],
-  ['activities', ko ? '대학 활동' : 'Campus'],
+  ['experience', ko ? '경력·학력' : 'Experience', ko ? '이력' : 'Career'],
+  ['activities', ko ? '대학 활동' : 'Campus', ko ? '활동' : 'Campus'],
 ]
 
 function Downloads() {
@@ -50,6 +50,8 @@ function Hero() {
       <div>
         <h1 id="name">{name}</h1>
         <p className="job">AI / Backend Engineer</p>
+      </div>
+      <div>
         <p className="bio">
           {ko ? (
             <>
@@ -80,7 +82,6 @@ function Hero() {
           </a>
         </div>
       </div>
-      <img className="layers" src={layers} width="540" height="350" alt="" />
     </section>
   )
 }
@@ -91,20 +92,42 @@ function Work() {
       <h2 id="featured">{ko ? '대표 프로젝트' : 'Featured projects'}</h2>
       <div className="featured">
         {featured.map((project) => (
-          <a className="card" key={project.id} href={'#project/' + project.id}>
-            <div className="art">
-              <img src={project.art} alt="" width="600" height="220" />
+          <a
+            className="card"
+            key={project.id}
+            href={'#project/' + project.id}
+            aria-labelledby={project.id + '-title'}
+            aria-describedby={project.id + '-intro'}
+          >
+            <div className={'cover ' + project.id}>
+              {project.id === 'agp-wiki' ? (
+                <CitationExample locale={locale} />
+              ) : (
+                <BannerComparison locale={locale} />
+              )}
             </div>
             <div className="card-copy">
-              <h3>
+              <h3 id={project.id + '-title'}>
                 {project.title}
                 <Icon name="right" />
               </h3>
-              <p>{project.description[locale]}</p>
+              <p id={project.id + '-intro'}>{project.description[locale]}</p>
               <div className="tech">{project.tech.join('  ·  ')}</div>
             </div>
           </a>
         ))}
+      </div>
+      <div className="cover-notes">
+        <span>
+          {ko
+            ? 'Dainos Wiki 화면은 가상 문서로 재구성했습니다.'
+            : 'Dainos Wiki example with a fictional document.'}
+        </span>
+        <span>
+          {ko
+            ? '배너 이미지 출처 · NC AI, VAETKI Commerce 공식 시연 영상'
+            : 'Banner images from NC AI’s VAETKI Commerce demo.'}
+        </span>
       </div>
       <h3 className="subhead" id="more">
         {ko ? '그 외 프로젝트' : 'More projects'}
@@ -295,16 +318,22 @@ function App() {
       <header id="top">
         <div className="wrap navbar">
           <a className="brand" href="#top" aria-label={ko ? '이정재 홈' : 'Jungjae Lee home'}>
-            <img src={base + 'mark.svg'} width="30" height="30" alt="" />
-            <span>Jungjae Lee</span>
+            Jungjae Lee
           </a>
           <nav aria-label={ko ? '주요 메뉴' : 'Main navigation'}>
             <a href="#about" {...newTab}>
               {ko ? '자기소개서' : 'About'} <Icon name="external" />
             </a>
-            {sectionLinks.map(([anchor, title]) => (
-              <a href={'#' + anchor} key={anchor}>
-                {title}
+            {sectionLinks.map(([anchor, title, short]) => (
+              <a href={'#' + anchor} key={anchor} aria-label={title}>
+                {short ? (
+                  <>
+                    <span className="nav-long">{title}</span>
+                    <span className="nav-short">{short}</span>
+                  </>
+                ) : (
+                  title
+                )}
               </a>
             ))}
             <a className="lang" href={langHref} lang={ko ? 'en' : 'ko'} hrefLang={ko ? 'en' : 'ko'}>
