@@ -46,3 +46,17 @@ pnpm build
 두 사이트를 함께 로컬에서 확인할 때 블로그를 먼저 실행한 뒤
 `VITE_BLOG_URL=http://localhost:4321 pnpm dev`로 포트폴리오를 실행할 수 있습니다.
 블로그가 별도 저장소이므로 기존 portfolio 저장소의 Pages 설정과 공개 범위는 따로 관리합니다.
+
+## 공개 문서와 화면 관리
+
+- `src/projects.ts`에서 대표작과 기타 실무 프로젝트의 한국어·영어 내용을 함께 관리합니다. 기존 `#project/…` 링크는 유지합니다.
+- `src/profileContent.ts`에는 경력·학력, `#about` 자기소개서와 `#campus` 대학 활동을 정리했습니다. 예전 대학 프로젝트 주소도 한 페이지 안의 각 항목으로 연결됩니다.
+- `public/downloads/`의 두 한국어 PDF를 정적으로 배포합니다. 브라우저에서 페이지를 인쇄할 필요가 없습니다. 내용 수정 시 이력서와 포트폴리오를 함께 생성한 뒤 각 쪽과 링크를 확인하고 PDF도 커밋합니다.
+- 빌드와 별개로 PDF를 다시 만들 때는 `pnpm install`로 웹 글꼴을 준비하고 Python 가상 환경에서 아래 명령을 실행합니다.
+
+```sh
+python3 -m pip install reportlab fonttools brotli
+python3 scripts/build_pdfs.py
+```
+
+대표작의 그림은 기능을 설명하기 위해 직접 구성한 SVG입니다. 실제 제품 화면 또는 사내 데이터가 포함되어 있지 않습니다. 웹과 PDF에 사용하는 Pretendard의 라이선스는 `public/pretendard-license.txt`에 있습니다.

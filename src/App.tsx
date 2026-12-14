@@ -1,266 +1,364 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { projectsKo, projectsEn, seminarKo, seminarEn, type Project } from './projects'
+import { useLayoutEffect, useState } from 'react'
+import { featured, other, type Locale } from './projects'
+import { background, campus, introduction } from './profileContent'
 import { blogUrl } from './links'
-import { ncExperienceContent, educationOverview, projectHighlights } from './profileContent'
+import { Icon } from './Icons'
+import ProjectCaseStudy from './ProjectCaseStudy'
+import layers from './art/layers.svg'
 import './App.css'
-import './Balanced.css'
 
-const ProjectCaseStudy = lazy(() => import('./ProjectCaseStudy'))
-
-type Locale = 'ko' | 'en'
-
-const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
-
-const profileLinks = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/jerrylee1516/' },
-  { label: 'Tech Blog', href: `${blogUrl}/` },
+const base = import.meta.env.BASE_URL
+const locale: Locale = location.pathname.split('/').includes('en') ? 'en' : 'ko'
+const ko = locale === 'ko'
+const name = ko ? '이정재' : 'Jungjae Lee'
+const email = 'jerrylee1516@gmail.com'
+const projects = [...featured, ...other]
+const newTab = { target: '_blank', rel: 'noopener noreferrer' }
+const sectionLinks = [
+  ['projects', ko ? '프로젝트' : 'Projects'],
+  ['experience', ko ? '경력·학력' : 'Experience'],
+  ['activities', ko ? '대학 활동' : 'Campus'],
 ]
 
-const stackGroups = [
-  {
-    title: 'Python Testing',
-    items: ['pytest', 'unittest · mock', 'pytest-asyncio', 'FastAPI TestClient', 'HTTPX'],
-  },
-  {
-    title: 'LLM Ops & Observability',
-    items: ['vLLM · Team GPU Serving', 'LiteLLM · Model Routing', 'VAETKI · Product Integration', 'OpenTelemetry', 'OTLP', 'Distributed Tracing', 'Logs & Metrics', 'HyperDX', 'ClickHouse', 'Logfire', 'Opik'],
-  },
-  {
-    title: 'Applied AI',
-    items: [
-      'LLM API Integration',
-      'Pydantic AI',
-      'MCP',
-      'AI Chat Service',
-      'Agentic AI',
-      'AI Service Orchestration',
-      'Multimodal I/O',
-      'Image Generation Pipeline',
-      'Speech-to-Text Pipeline',
-      'Async AI Workloads',
-    ],
-  },
-  {
-    title: 'Backend',
-    items: ['Python', 'TypeScript', 'FastAPI', 'NestJS', 'REST API', 'WebSocket', 'SSE · Socket.IO'],
-  },
-  {
-    title: 'Cloud & Infra',
-    items: ['Kubernetes', 'Helm', 'ArgoCD', 'AWS', 'GCP', 'Terraform', 'Docker Compose', 'Jenkins', 'Cloud Functions'],
-  },
-  {
-    title: 'Data & Messaging',
-    items: [
-      'PostgreSQL · pgvector',
-      'MongoDB',
-      'NATS',
-      'SQLite',
-      'Firestore',
-      'AWS RDS',
-      'AWS DMS',
-      'Redis',
-      'Celery',
-      'RabbitMQ',
-      'Async I/O',
-    ],
-  },
-]
-
-const pageCopy = {
-  ko: {
-    homeLabel: '이정재 포트폴리오 홈',
-    navLabel: '주요 메뉴',
-    heroLead: '기술을 제품으로,',
-    heroEmphasis: '문제를 시스템으로.',
-    heroBody: 'AI를 실제 제품과 업무에 적용하는 AI / Backend Engineer 이정재입니다. 문서 도구 Dainos Wiki와 에이전트 플랫폼의 담당 기능을 구현했으며, 비동기 처리와 실행 관측 경험을 제품에 연결합니다.',
-    selectedProjects: 'Selected projects',
-    profileTitle: 'AI를 제품으로 만들고,\n실행을 관측합니다.',
-    lgRole: '클라우드 아키텍처 인턴',
-    lgDetails: [
-      '클라우드 아키텍처 모의업무에서 Terraform 기반 인프라 자동화 PoC 수행',
-      'AWS DMS·RDS 데이터베이스 마이그레이션 PoC',
-      'PoC의 데이터 복제·정합성과 모니터링 구성 검증',
-    ],
-    projectsHelp: '프로젝트의 목적과 담당 역할을 소개합니다. 자세한 설계와 구현 경험은 테크 블로그에서 읽을 수 있습니다.',
-    companyDescription: 'NC AI 재직 중 참여한 프로젝트입니다. 팀에서 맡은 구현 범위와 사내 사이드 프로젝트의 단독 개발을 구분했습니다.',
-    universityDescription:
-      '학교와 개발자 커뮤니티에서 실시간 AI, 비동기 처리와 웹 플랫폼 프로젝트를 수행했습니다.',
-    gdgRole: 'Backend & AI Core Member · 운영진',
-    gdgActivities: [
-      'AI 세미나 및 실습 프로젝트 기획·운영',
-      'AWS·GCP 기반 클라우드 인프라 실습 워크숍 기획·운영',
-      'Rendi·호랑이사진관과 커뮤니티 웹사이트 개발 참여',
-    ],
-    activityAlt: 'GDGoC 클라우드 및 AI 세미나 자료',
-    blogLabel: '설계·구현 기록 읽기',
-    contributionLabel: '담당 역할',
-    backToTop: 'Back to top ↑',
-  },
-  en: {
-    homeLabel: 'Jungjae Lee portfolio home',
-    navLabel: 'Primary navigation',
-    heroLead: 'Technology into products,',
-    heroEmphasis: 'problems into systems.',
-    heroBody: 'I am Jungjae Lee, an AI / Backend Engineer turning AI into products and workflows. I implemented document ingestion, recovery and evidence checks for Dainos Wiki, alongside work on agent execution and observability.',
-    selectedProjects: 'Selected projects',
-    profileTitle: 'I build AI products\nand make their execution observable.',
-    lgRole: 'Cloud Architecture Intern',
-    lgDetails: [
-      'Built a Terraform infrastructure automation PoC during a cloud architecture internship simulation',
-      'Built an AWS DMS / RDS database migration PoC',
-      'Validated data replication, consistency and monitoring in the PoC',
-    ],
-    projectsHelp: 'Explore each project’s purpose and my role. Detailed design and implementation notes are available on my tech blog.',
-    companyDescription: 'Projects from my time at NC AI. Each entry distinguishes my team contribution from the internal side project I developed independently.',
-    universityDescription:
-      'Developed real-time AI, asynchronous processing, and full-stack web projects at university and in the developer community.',
-    gdgRole: 'Backend & AI Core Member · Organizer',
-    gdgActivities: [
-      'Planned and operated AI seminars and hands-on projects',
-      'Designed and led AWS and GCP cloud infrastructure workshops',
-      'Contributed to Rendi, Tiger Photo Studio and the community website',
-    ],
-    activityAlt: 'GDGoC cloud and AI seminar materials',
-    blogLabel: 'Read the engineering notes (Korean)',
-    contributionLabel: 'Role overview',
-    backToTop: 'Back to top ↑',
-  },
-} as const
-
-const projectFocus: Record<string, { ko: string[]; en: string[] }> = {
-  'dainos-finder': {"ko": ["계약 검토 웹·API, 근거·단계 검증과 초안·승인 이력 보존", "행 잠금·입력 버전 검사, SSE 취소·오류 처리, 번역·로그인 구현"], "en": ["Contract review web / API, evidence and stage checks, drafts and approval history", "Row locks, input-version checks, SSE cancellation / errors, translation and login"]},
-  'agp-wiki': { ko: ['중단 후 복구 가능한 문서 수집과 분류 검증', '파일·인용·날짜 근거 확인 및 Linux·Windows 회귀 검증'], en: ['Recoverable ingestion and classification validation', 'Source, quotation and date checks; Linux / Windows regression validation'] },
-  vaetki: { ko: ['배너 생성·편집 API와 AI 서비스 연동', '시안별 잠금·버전 갱신·크레딧 처리와 부분 실패 복구'], en: ['Banner generation / editing APIs and AI integration', 'Variation locks, version updates, credits and partial-failure recovery'] },
-  'agp-note': { ko: ['전사 근거·회의 문맥 연결, 게시 전 검토와 로컬 기록 보존', 'MCP 권한, 외부 AI 전송 경계와 설치·업데이트 흐름'], en: ['Source-linked summaries, publishing review and local record preservation', 'MCP permissions, AI transfer boundaries, installation and updates'] },
-  dainos: { ko: ['에이전트 실행·승인·DBOS 세션과 사용자별 접근 격리', '메모리·벡터 검색과 OpenTelemetry 관측 연결'], en: ['Agent execution, approval, DBOS sessions and user-scoped isolation', 'Memory, vector retrieval and OpenTelemetry integration'] },
-  rendi: { ko: ['실시간 음성 입력에서 AI 코칭까지의 백엔드', '음성·AI 서비스 연동과 비동기 처리'], en: ['Real-time backend from voice input to AI coaching', 'Speech / AI integration and asynchronous processing'] },
-  tiger: { ko: ['AI 프로필 생성과 비동기 이미지 처리', '프론트엔드 연동·인증·배포에 기여'], en: ['AI profile generation and asynchronous image processing', 'Frontend integration, authentication and deployment'] },
-}
-
-function ProjectCard({ project, locale }: { project: Project; locale: Locale }) {
-  const community = project.category === 'community'
-  const detail = projectHighlights[project.id]?.[locale]
-  const highlights = detail ? [detail.implementation, detail.outcome] : projectFocus[project.id]?.[locale]
+function Downloads() {
   return (
-    <article className={`project-card${community ? ' community-project' : ''}`} style={{ '--project-color': project.color, '--project-ink': project.ink } as CSSProperties}>
-      <a className="project-cover" href={`#project/${project.id}`} aria-haspopup="dialog" onClick={(event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-        event.preventDefault()
-        if (window.location.hash === `#project/${project.id}`) return
-        history.pushState({ portfolioProject: true }, '', `#project/${project.id}`)
-        window.dispatchEvent(new HashChangeEvent('hashchange'))
-      }}>
-        <div className="project-heading">
-          <span className="project-label">{project.label}</span>
-          <h3 className="project-title">{project.title}</h3>
-          <p className="project-role">{project.role}</p>
-          {!community && <p className="project-period">{project.period}</p>}
-        </div>
-        <div className="project-cover-copy">
-          <p className="project-summary">{project.summary}</p>
-          <ul className="project-focus">{highlights?.map((item) => <li key={item}>{item}</li>)}</ul>
-          <div className="project-bottom"><span className="project-tech">{project.tech.join(' / ')}</span><span className="project-action">{locale === 'ko' ? '상세 보기' : 'Read more'}</span></div>
-        </div>
-        {community && project.cover && <img className="project-thumbnail" src={project.cardCover ?? project.cover} alt={project.cardCover ? (locale === 'ko' ? `${project.title} AI 생성 개념 미리보기` : `${project.title} AI-generated concept preview`) : ''} loading="lazy" />}
+    <div className="downloads">
+      <a
+        href={base + 'downloads/resume.pdf'}
+        download="이정재_이력서.pdf"
+        aria-label={ko ? '이력서 PDF 다운로드' : 'Download résumé PDF in Korean'}
+      >
+        <Icon name="download" />
+        {ko ? '이력서 PDF' : 'Résumé PDF'}
       </a>
-    </article>
+      <a
+        href={base + 'downloads/portfolio.pdf'}
+        download="이정재_포트폴리오.pdf"
+        aria-label={ko ? '포트폴리오 PDF 다운로드' : 'Download portfolio PDF in Korean'}
+      >
+        <Icon name="download" />
+        {ko ? '포트폴리오 PDF' : 'Portfolio PDF'}
+      </a>
+      {!ko && <small>Both PDFs are in Korean.</small>}
+    </div>
   )
 }
 
-function App() {
-  const locale: Locale = window.location.pathname.split('/').includes('en') ? 'en' : 'ko'
-  const ko = locale === 'ko'
-  const [projectId, setProjectId] = useState(() => window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : '')
-  const closingProject = useRef(false)
-  useEffect(() => {
-    const sync = () => {
-      closingProject.current = false
-      setProjectId(window.location.hash.startsWith('#project/') ? window.location.hash.slice(9) : '')
-    }
-    window.addEventListener('hashchange', sync)
-    window.addEventListener('popstate', sync)
-    return () => { window.removeEventListener('hashchange', sync); window.removeEventListener('popstate', sync) }
-  }, [])
-  const t = pageCopy[locale]
-  const ncExperience = ncExperienceContent[locale]
-  const projects = ko ? projectsKo : projectsEn
-  const selectedProject = projectId === 'seminars' ? (ko ? seminarKo : seminarEn) : projects.find((project) => project.id === projectId)
-  const openSeminars = () => { if (window.location.hash === '#project/seminars') return; history.pushState({ portfolioProject: true }, '', '#project/seminars'); window.dispatchEvent(new HashChangeEvent('hashchange')) }
-  const closeProject = () => {
-    if (closingProject.current) return
-    closingProject.current = true
-    if (history.state?.portfolioProject) history.back()
-    else { history.replaceState(null, '', selectedProject?.category === 'community' ? '#activities' : '#projects'); setProjectId('') }
-  }
-  const languageHref = ko ? asset('en/') : asset('')
-  const companyProjects = ['dainos-finder', 'agp-wiki', 'vaetki', 'agp-note', 'dainos'].map((id) => projects.find((project) => project.id === id)!).filter(Boolean)
+function Hero() {
+  return (
+    <section className="hero" aria-labelledby="name">
+      <div>
+        <h1 id="name">{name}</h1>
+        <p className="job">AI / Backend Engineer</p>
+        <p className="bio">
+          {ko ? (
+            <>
+              NC AI에서 AI 문서 도구와 이미지 생성 서비스의 백엔드를 개발했습니다.
+              <br /> AI 답변의 근거를 검증하고, 작업이 중단돼도 결과를 지키는 시스템을 만듭니다.
+            </>
+          ) : (
+            'At NC AI, I built backends for document search and image generation. I focus on verifiable AI answers and keeping user work safe through failures.'
+          )}
+        </p>
+        <Downloads />
+        <div className="social">
+          <a href={'mailto:' + email}>
+            <Icon name="mail" />
+            Email
+          </a>
+          <a href="https://github.com/JaerryLee" {...newTab}>
+            <Icon name="github" />
+            GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/jerrylee1516/" {...newTab}>
+            <Icon name="linkedin" />
+            LinkedIn
+          </a>
+          <a href={blogUrl + '/'} {...newTab}>
+            <Icon name="blog" />
+            {ko ? '기술 블로그' : 'Blog'}
+          </a>
+        </div>
+      </div>
+      <img className="layers" src={layers} width="540" height="350" alt="" />
+    </section>
+  )
+}
+
+function Work() {
+  return (
+    <section className="work" id="projects" aria-labelledby="featured">
+      <h2 id="featured">{ko ? '대표 프로젝트' : 'Featured projects'}</h2>
+      <div className="featured">
+        {featured.map((project) => (
+          <a className="card" key={project.id} href={'#project/' + project.id}>
+            <div className="art">
+              <img src={project.art} alt="" width="600" height="220" />
+            </div>
+            <div className="card-copy">
+              <h3>
+                {project.title}
+                <Icon name="right" />
+              </h3>
+              <p>{project.description[locale]}</p>
+              <div className="tech">{project.tech.join('  ·  ')}</div>
+            </div>
+          </a>
+        ))}
+      </div>
+      <h3 className="subhead" id="more">
+        {ko ? '그 외 프로젝트' : 'More projects'}
+      </h3>
+      {other.map((project) => (
+        <a className="row" key={project.id} href={'#project/' + project.id}>
+          <strong>{project.title}</strong>
+          <span>{project.description[locale]}</span>
+          <Icon name="right" />
+        </a>
+      ))}
+    </section>
+  )
+}
+
+function Profile() {
   return (
     <>
-      <a className="skip-link" href="#top">{ko ? '본문으로 이동' : 'Skip to content'}</a>
-      <header className="site-header">
-        <a className="wordmark" href="#top" aria-label={t.homeLabel}>{ko ? '포트폴리오' : 'Portfolio'}</a>
-        <nav aria-label={t.navLabel}><a href="#experience">{ko ? '경력' : 'Experience'}</a><a href="#projects">{ko ? '프로젝트' : 'Projects'}</a><a href="#activities">{ko ? '커뮤니티' : 'Community'}</a><a className="language-switch" href={languageHref} lang={ko ? 'en' : 'ko'} hrefLang={ko ? 'en' : 'ko'}>{ko ? 'EN' : 'KO'}</a></nav>
-      </header>
-      <main id="top" tabIndex={-1}>
-        <section className="hero-section" aria-labelledby="hero-title">
-          <div className="hero-identity"><p className="hero-eyebrow">{ko ? '기술을 제품으로, 문제를 시스템으로.' : 'Technology into products.'}</p><h1 id="hero-title">{ko ? '이정재' : 'Jungjae Lee'}</h1><p className="hero-role">AI / Backend Engineer</p></div>
-          <div className="hero-intro"><p>{ko ? 'AI 기술을 제품과 서비스에 연결하는 AI / Backend 개발자입니다.' : 'I am an AI / Backend developer connecting AI technology to products and services.'}</p><p className="hero-scope">{ko ? '에이전트 실행과 비동기 처리, 관측 체계를 설계·구현하며 안정적으로 운영할 수 있는 백엔드를 개발합니다.' : 'I design and implement agent execution, asynchronous processing and observability to build backends that support reliable operations.'}</p><div className="hero-links"><a href="mailto:jerrylee1516@gmail.com">Email</a><a href="https://github.com/JaerryLee" target="_blank" rel="noopener noreferrer">GitHub</a>{profileLinks.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">{link.label === 'Tech Blog' && ko ? '기술 블로그' : link.label}</a>)}</div><a className="hero-work-link" href="#projects">{ko ? '프로젝트 살펴보기' : 'Explore selected work'} <span aria-hidden="true">↓</span></a></div>
-        </section>
-
-        <section className="experience-section section" id="experience" aria-labelledby="experience-title">
-          <div className="section-heading"><h2 id="experience-title">{ko ? '경력 및 학력' : 'Experience & Education'}</h2></div>
-          <div className="timeline">
-            <article><div className="timeline-company"><h3>NC AI</h3><p>AI Platform Engineer · {ko ? '계약직' : 'Contract'}</p><p>Agent Tech Center / Agent Platform Team</p><span className="timeline-date">2026.02 — 2026.11</span></div><div className="timeline-detail"><p>{ncExperience.overview}</p><ul className="timeline-detail">{ncExperience.highlights.map((detail) => <li key={detail}>{detail}</li>)}</ul></div></article>
-            <article><div className="timeline-company"><h3>LG CNS</h3><p>{t.lgRole}</p><span className="timeline-date">2023.06 — 2023.08</span></div><ul className="timeline-detail">{t.lgDetails.map((detail) => <li key={detail}>{detail}</li>)}</ul></article>
-          </div>
-          <section className="education-block" aria-labelledby="education-title">
-            <h3 id="education-title">{ko ? '학력' : 'Education'}</h3>
-            <div className="timeline">
-              <article>
-                <div className="timeline-company">
-                  <h4>{ko ? '고려대학교' : 'Korea University'}</h4>
-                  <p>{ko ? '수학과 · 소프트웨어 벤처 융합전공' : 'Mathematics · Interdisciplinary Major in Software Venture'}</p>
-                  <span className="timeline-date">2019.03 — 2025.08 · {ko ? '학사 졸업' : 'Bachelor’s degree'}</span>
-                </div>
-                <div className="timeline-detail">
-                  <p>{educationOverview[locale]}</p>
-                  <p>{ko ? '총 이수 학점: 146학점 · 전체 평균 평점: 3.33 / 4.50' : 'Total credits: 146 · Overall GPA: 3.33 / 4.50'}</p>
-                  <p>{ko ? '컴퓨터공학 관련 과목: 54학점 · 해당 과목 평점: 3.75 / 4.50' : 'Computer Science coursework: 54 credits · Coursework GPA: 3.75 / 4.50'}</p>
-                </div>
-              </article>
+      <section className="experience" id="experience" aria-labelledby="career-title">
+        <h2 id="career-title">{ko ? '경력 및 학력' : 'Experience and education'}</h2>
+        {background.map((item) => (
+          <details key={item.name.en}>
+            <summary className="row">
+              <strong>{item.name[locale]}</strong>
+              <span>{item.role[locale]}</span>
+              <span className="date">{item.period}</span>
+              <span className="plus" aria-hidden="true" />
+            </summary>
+            <div className="extras">
+              {item.details.map((line) => (
+                <p key={line.en}>{line[locale]}</p>
+              ))}
             </div>
-          </section>
-        </section>
-
-        <section className="projects-section" id="projects" aria-labelledby="projects-title">
-          <div className="section-heading"><h2 id="projects-title">{ko ? '실무 프로젝트' : 'Selected work'}</h2><p>NC AI / Agent Platform Team</p></div>
-          <div className="project-stack">{companyProjects.map((project) => <ProjectCard key={project.id} project={project} locale={locale} />)}</div>
-        </section>
-
-        <section className="skills-section section" id="skills" aria-labelledby="skills-title">
-          <div className="section-heading"><h2 id="skills-title">{ko ? '기술 역량' : 'Technical expertise'}</h2></div>
-          <div className="skills-overview">
-            <article><h3>Backend</h3><p>Python · FastAPI · TypeScript</p><p>{ko ? 'API 설계 · 비동기 처리' : 'API design · Asynchronous processing'}</p></article>
-            <article><h3>AI &amp; Agents</h3><p>{ko ? 'LLM 연동 · MCP' : 'LLM integration · MCP'}</p><p>{ko ? '검색 · 근거 검증' : 'Retrieval · Evidence verification'}</p></article>
-            <article><h3>Infra &amp; Observability</h3><p>AWS · Kubernetes</p><p>OpenTelemetry</p></article>
+          </details>
+        ))}
+      </section>
+      <section id="activities" aria-labelledby="activities-title">
+        <h2 id="activities-title">{ko ? '대학 프로젝트 및 활동' : 'Campus projects and community'}</h2>
+        <a href="#campus" className="campus-link">
+          <div>
+            <h3>{ko ? 'GDGoC 고려대학교' : 'GDGoC Korea University'}</h3>
+            <p>
+              {ko
+                ? 'NE:XT Rendi (금상) · 호랑이사진관 · GDG KU Website · 클라우드 및 AI 세미나'
+                : 'NE:XT Rendi (Gold) · Tiger Photo Studio · GDG KU Website · Cloud and AI seminars'}
+            </p>
           </div>
-          <details className="toolkit-disclosure"><summary>{ko ? '전체 기술·도구 보기' : 'View all technologies and tools'}</summary><div className="stack-grid">{stackGroups.map((group) => <article key={group.title}><h3>{group.title}</h3><p>{group.items.join(' / ')}</p></article>)}</div></details>
-        </section>
-
-        <section className="activities-section section" id="activities" aria-labelledby="activities-title">
-          <div className="section-heading"><h2 id="activities-title">Google Developer Groups on Campus Korea University</h2><p>{ko ? '커뮤니티 활동' : 'Community'}</p></div>
-          <div className="activity-layout"><article className="activity-main"><strong>{t.gdgRole}</strong><p className="activity-period">{ko ? '2022년 하반기 — 2025.08' : 'H2 2022 — 2025.08'}</p><ul>{t.gdgActivities.map((activity) => <li key={activity}>{activity}</li>)}</ul></article>
-            <button className="seminar-trigger" type="button" data-case-id="seminars" aria-haspopup="dialog" onClick={openSeminars}><img className="activity-image" src={asset('projects/seminar-generated.png')} alt={ko ? '클라우드·AI 학습을 표현한 AI 생성 개념 미리보기' : 'AI-generated concept preview of cloud and AI learning'} loading="lazy" /><span><strong>{ko ? '클라우드 · AI 세미나' : 'Cloud & AI seminars'}</strong><span>{ko ? 'AWS·GCP 인프라 실습, AI Week' : 'AWS / GCP workshops and AI Week'}</span><span className="project-action">{ko ? '주제와 역할 보기' : 'Topics and role'}</span></span></button>
-          </div>
-          <div className="community-projects"><div className="project-stack">{projects.filter((project) => project.category === 'community' && project.id !== 'gdg-website').map((project) => <ProjectCard key={project.id} project={project} locale={locale} />)}</div></div>
-          <aside className="community-appendix"><a className="community-website-link" href="#project/gdg-website" aria-haspopup="dialog">GDG KU Website</a><p>{ko ? projectHighlights['gdg-website'].ko.implementation : projectHighlights['gdg-website'].en.implementation}</p></aside>
-        </section>
-      </main>
-
-      <footer><span>{ko ? '이정재' : 'Jungjae Lee'} / Seoul</span><a href="mailto:jerrylee1516@gmail.com">jerrylee1516@gmail.com</a><a href="#top">{ko ? '맨 위로' : 'Back to top'}</a></footer>
-      {selectedProject && <Suspense fallback={<div className="case-loading" role="status">{ko ? '상세를 여는 중…' : 'Opening details…'}<button onClick={closeProject}>{ko ? '취소' : 'Cancel'}</button></div>}><ProjectCaseStudy key={selectedProject.id} project={selectedProject} locale={locale} onClose={closeProject} /></Suspense>}
+          <span>
+            {ko ? '한 페이지로 보기' : 'View all'} <Icon name="right" />
+          </span>
+        </a>
+      </section>
     </>
   )
 }
 
+function Campus() {
+  return (
+    <article className="reading campus">
+      <a href="#activities" className="back">
+        <Icon name="left" />
+        {ko ? '포트폴리오' : 'Portfolio'}
+      </a>
+      <p className="eyebrow">GDGoC Korea University</p>
+      <h1>{ko ? '대학 프로젝트 및 활동' : 'Campus projects and community'}</h1>
+      <p className="scope">
+        {ko
+          ? 'Backend & AI 코어 멤버 · 운영진　/　2022년 하반기 – 2025.08'
+          : 'Backend & AI core member and organizer　/　H2 2022 – Aug 2025'}
+      </p>
+      {campus.map((item) => (
+        <section className="campus-item" key={item.id} id={item.id}>
+          <a
+            href={base + 'projects/' + item.material}
+            {...newTab}
+            aria-label={
+              item.name[locale] + (ko ? ' 원본 자료 열기, 새 탭' : ' original, opens in new tab')
+            }
+          >
+            <img
+              src={base + 'projects/' + item.material}
+              alt=""
+              width="200"
+              height="120"
+              loading="lazy"
+            />
+          </a>
+          <div>
+            <h2>
+              {item.name[locale]}
+              {item.award && <span>{item.award[locale]}</span>}
+            </h2>
+            <p className="meta">
+              {item.role[locale]}
+              {item.period && ' · ' + item.period}
+            </p>
+            <p>{item.text[locale]}</p>
+            <div className="resources">
+              <a href={base + 'projects/' + item.material} {...newTab}>
+                {ko ? '원본 자료' : 'Source material'} <Icon name="external" />
+              </a>
+              {item.architecture && (
+                <a href={base + 'projects/' + item.architecture} {...newTab}>
+                  {ko ? '아키텍처' : 'Architecture'} <Icon name="external" />
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      ))}
+    </article>
+  )
+}
+
+function About() {
+  return (
+    <article className="reading about">
+      <a href="#top" className="back">
+        <Icon name="left" />
+        {ko ? '포트폴리오' : 'Portfolio'}
+      </a>
+      <p className="eyebrow">{ko ? '자기소개서' : 'About me'}</p>
+      <h1>{name}</h1>
+      <p className="scope">AI / Backend Engineer</p>
+      {introduction.map((part) => (
+        <section key={part.title.en}>
+          <h2>{part.title[locale]}</h2>
+          <p>{part.body[locale]}</p>
+        </section>
+      ))}
+      <Downloads />
+    </article>
+  )
+}
+
+// Each page has its own fragment so deep links also work on GitHub Pages.
+function App() {
+  const [hash, setHash] = useState(location.hash)
+  const id = hash.startsWith('#project/') ? hash.slice(9) : ''
+  const project = projects.find((item) => item.id === id)
+  const activity = campus.find((item) => item.id === id)
+  const isCampus = hash === '#campus' || !!activity
+  const isAbout = hash === '#about'
+  const detail =
+    project?.title ||
+    (isCampus ? (ko ? '대학 활동' : 'Campus') : isAbout ? (ko ? '자기소개서' : 'About') : '')
+  const langHref = (ko ? base + 'en/' : base) + hash
+
+  useLayoutEffect(() => {
+    const update = () => setHash(location.hash)
+    window.addEventListener('hashchange', update)
+    return () => window.removeEventListener('hashchange', update)
+  }, [])
+
+  useLayoutEffect(() => {
+    document.title = [detail, name, 'AI / Backend Engineer'].filter(Boolean).join(' · ')
+    const previous = history.state?.portfolioReturn
+    if (!detail && previous) {
+      const link = Array.from(document.links).find((a) => a.hash === previous.hash)
+      link?.focus({ preventScroll: true })
+      window.scrollTo(0, previous.scrollY)
+      history.replaceState(null, '')
+      return
+    }
+    const target = activity?.id || (detail ? 'top' : hash.slice(1))
+    if (detail) document.querySelector('main')?.focus({ preventScroll: true })
+    if (target) document.getElementById(target)?.scrollIntoView()
+    if (!detail && target && target !== 'top') {
+      document
+        .getElementById(target)
+        ?.querySelector<HTMLElement>('a,summary')
+        ?.focus({ preventScroll: true })
+    }
+  }, [activity, detail, hash])
+
+  return (
+    <>
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault()
+          document.querySelector('main')?.focus()
+        }}
+      >
+        {ko ? '본문으로 이동' : 'Skip to content'}
+      </a>
+      <header id="top">
+        <div className="wrap navbar">
+          <a className="brand" href="#top" aria-label={ko ? '이정재 홈' : 'Jungjae Lee home'}>
+            <img src={base + 'mark.svg'} width="30" height="30" alt="" />
+            <span>Jungjae Lee</span>
+          </a>
+          <nav aria-label={ko ? '주요 메뉴' : 'Main navigation'}>
+            <a href="#about" {...newTab}>
+              {ko ? '자기소개서' : 'About'} <Icon name="external" />
+            </a>
+            {sectionLinks.map(([anchor, title]) => (
+              <a href={'#' + anchor} key={anchor}>
+                {title}
+              </a>
+            ))}
+            <a className="lang" href={langHref} lang={ko ? 'en' : 'ko'} hrefLang={ko ? 'en' : 'ko'}>
+              <Icon name="globe" />
+              {ko ? 'EN' : 'KO'}
+            </a>
+          </nav>
+        </div>
+      </header>
+      <main
+        id="main"
+        className="wrap"
+        tabIndex={-1}
+        onClick={(event) => {
+          if (detail || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+          const link = (event.target as Element).closest('a')
+          if (link?.hash) {
+            history.replaceState({ portfolioReturn: { hash: link.hash, scrollY: window.scrollY } }, '')
+          }
+        }}
+      >
+        {project ? (
+          <ProjectCaseStudy project={project} locale={locale} />
+        ) : isCampus ? (
+          <Campus />
+        ) : isAbout ? (
+          <About />
+        ) : (
+          <>
+            <Hero />
+            <Work />
+            <Profile />
+          </>
+        )}
+      </main>
+      <footer className="wrap">
+        <a href={'mailto:' + email}>
+          <Icon name="mail" />
+          {email}
+        </a>
+        <a
+          href="#top"
+          onClick={(event) => {
+            if (detail) {
+              event.preventDefault()
+              document.getElementById('top')?.scrollIntoView()
+              document.querySelector<HTMLElement>('.brand')?.focus({ preventScroll: true })
+            }
+          }}
+        >
+          {ko ? '맨 위로' : 'Back to top'} <Icon name="up" />
+        </a>
+      </footer>
+    </>
+  )
+}
 export default App

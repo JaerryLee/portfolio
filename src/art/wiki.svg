@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 600 220" fill="none">
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".6"><stop stop-color="#dce6ff"/><stop offset="1" stop-color="#bdceff"/></linearGradient>
+    <linearGradient id="glow" x2=".6" y2="1"><stop stop-color="#669aff"/><stop offset="1" stop-color="#1641dc"/></linearGradient>
+    <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="3" cy="4" r=".95" fill="#829deb" opacity=".45"/></pattern>
+    <filter id="lift" x="-.5" y="-.5" width="2" height="2"><feDropShadow dx="0" dy="9" stdDeviation="10" flood-color="#2647b4" flood-opacity=".19"/></filter>
+    <g id="file">
+      <rect width="46" height="52" rx="8" fill="#fcfdff" stroke="#9eb8ff"/>
+      <path d="M14 14h13l6 6v18H14z" fill="#d4e1ff" stroke="#4478fa" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M26 14v7h7m-14 5h9m-9 5h7" stroke="#4478fa" stroke-width="1.7" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h600v220H0z"/><path fill="url(#dots)" d="M0 0h600v220H0z"/>
+  <g stroke="#648af2" stroke-width="1.7" stroke-dasharray="5 5"><path d="M129 65h49l52 42M139 157h36l47-34M405 74h45l29-28h44"/></g>
+  <g filter="url(#lift)"><use xlink:href="#file" transform="translate(83 40) rotate(-10 23 26)"/><use xlink:href="#file" transform="translate(112 132) rotate(8 23 26)"/></g>
+  <g transform="translate(204 24) rotate(-5 105 115)" filter="url(#lift)">
+    <rect x="7" y="6" width="218" height="230" rx="14" fill="#edf3ff" stroke="#9eb8ff"/>
+    <rect width="218" height="235" rx="14" fill="white" stroke="#9eb8ff"/>
+    <rect x="20" y="19" width="31" height="31" rx="8" fill="url(#glow)"/>
+    <path d="M28 28h6q2 0 2 2 0-2 2-2h6v12h-6q-2 0-2 2 0-2-2-2h-6zM36 30v11" stroke="white" stroke-width="1.7" stroke-linejoin="round"/>
+    <text x="62" y="41" fill="#152961" font-family="Arial,sans-serif" font-size="18" font-weight="700" letter-spacing="-.6">Dainos Wiki</text>
+    <path d="M23 69H184M23 82H139M23 130H171M23 143H99M23 173H181M23 186h111" stroke="#dce6ff" stroke-width="6" stroke-linecap="round"/>
+    <rect x="17" y="94" width="167" height="22" rx="5" fill="#ccddff"/><path d="M24 105h147" stroke="#6990ff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="182" cy="105" r="4" fill="#2055fe"/>
+  </g>
+  <g transform="translate(358 113)" filter="url(#lift)">
+    <rect x="0" width="150" height="55" rx="13" fill="url(#glow)" stroke="#94b7ff"/>
+    <circle cx="29" cy="27" r="14" fill="white"/>
+    <path d="m22 27 5 5 9-10" stroke="#2761f8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M55 22H127M55 34h49" stroke="white" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g fill="white"><path d="M457 30q0 16 15 16-15 0-15 16 0-16-15-16 15 0 15-16M169 94q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11"/></g>
+</svg>

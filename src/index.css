@@ -1,12 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
-:root { font-family:'Noto Sans KR',system-ui,sans-serif; color:#1f282d; background:#fff; font-synthesis:none; text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; --ink:#1f282d; --muted:#59656b; --accent:#27645d; --line:#d9e0df; --surface:#f5f7f7; }
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; scroll-padding-top:32px; }
-body { min-width:320px; margin:0; }
-button,a,summary { touch-action:manipulation; }
-button,a { font:inherit; }
-button,summary { cursor:pointer; }
-a { color:inherit; }
-a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:3px solid var(--accent); outline-offset:5px; }
-::selection { background:#d2e7e2; color:var(--ink); }
-@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; } }
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+:root {
+  font-family: 'Pretendard Variable', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  color: #101c35;
+  --ink: #101c35;
+  --text: #384761;
+  --muted: #556680;
+  --blue: #2057ec;
+  --line: #e1e7f0;
+  --pale: #f4f7fc;
+  background: #fff;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing:border-box }
+body, h1, h2, h3, figure, p, ol { margin:0 }
+body { min-width: 320px; overflow-wrap:anywhere; word-break:keep-all; line-height:1.6; letter-spacing:-.018em }
+h1,h2,h3,strong { line-height:1.3; letter-spacing:-.035em; text-wrap:balance }
+p { text-wrap:pretty }
+a { color:inherit; text-decoration:none }
+a,summary { touch-action:manipulation; cursor:pointer }
+a:focus-visible,summary:focus-visible { outline:3px solid var(--blue); outline-offset:4px }
+main:focus { outline:none }
+svg { flex:none }
+img { display:block; max-width:100%; height:auto }
+section,[id="more"] { scroll-margin-top:28px }
+::selection { background:#d6e3ff; color:var(--ink) }
+@media (prefers-reduced-motion:reduce) {
+  *,*::after,*::before { transition:none!important; animation:none!important }
+}
