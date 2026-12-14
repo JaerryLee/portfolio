@@ -2,18 +2,30 @@ export type Locale = 'ko' | 'en'
 export type Translation = Record<Locale, string>
 export const copy = (ko: string, en: string): Translation => ({ ko, en })
 
+const step = (ko: string, en: string, tool: string, toolEn = tool) => ({
+  label: copy(ko, en),
+  tool: copy(tool, toolEn),
+})
+
+type Point = { title: Translation; text: Translation }
+
 export type Project = {
   id: string
   title: string
   period: string
   description: Translation
+  lead: Translation
   role: Translation
   tech: string[]
-  blogPost?: string
+  notes?: { slug: string; label: Translation }[]
   press?: string
+  challenge: Translation
   problem: Translation
-  steps: (Translation & { tool?: string })[]
-  decisions: { title: Translation; text: Translation }[]
+  flowTitle: Translation
+  steps: ReturnType<typeof step>[]
+  focus: { title: Translation; rows: (Point & { model?: Translation })[] }
+  decisions: Point[]
+  resultTitle: Translation
   result: Translation
 }
 
@@ -26,50 +38,89 @@ export const featured: Project[] = [
       '중단된 문서 수집을 복구하고 AI 답변에 인용된 문장을 원문과 대조하는 기능을 개발했습니다.',
       'I built recovery for interrupted document imports and checked AI citations against their original sources.',
     ),
+    lead: copy(
+      'PC에 흩어진 문서를 주제별로 정리하고, Claude와 Codex에서 답변의 근거가 된 문장까지 찾아갈 수 있는 도구를 팀과 개발했습니다.',
+      'I worked on a tool that organizes local documents by topic and lets Claude and Codex users trace an answer back to the quoted passage.',
+    ),
     role: copy(
       '팀 개발 · 문서 수집 복구 및 근거 검증',
       'Team project · Ingestion recovery and citation checks',
     ),
     tech: ['Python', 'SQLite', 'FTS5', 'BM25'],
+    challenge: copy('검색 이후에 원문이 바뀐다면?', 'What if a file changes after retrieval?'),
     problem: copy(
-      'PC에 흩어진 문서를 주제별로 정리하고 출처와 함께 답변하는 도구입니다. 문서 수집이 중간에 멈추면 이전 작업을 어디서부터 이어 갈 수 있을까요? 검색 후 파일이 바뀌어도 인용문이 여전히 원문과 일치할까요?',
-      'Dainos Wiki organizes local documents by topic and links answers to their sources. How should an interrupted import resume? If a file changes after retrieval, can a reader still trace a quote back to it?',
+      '신청 마감일을 묻는 질문에 답한 뒤 공지의 날짜가 바뀌면, 같은 파일을 열어도 답변을 뒷받침하는 문장은 사라집니다. 저는 검색한 파일의 버전과 인용 구간을 다시 확인하는 절차를 구현했습니다.',
+      'If a deadline changes after retrieval, a link can still open the right file but point to text that no longer supports the answer. I added checks for the file version and the exact passage.',
     ),
+    flowTitle: copy('문서 수집에서 인용 검증까지', 'From local files to verified quotes'),
     steps: [
-      copy('문서 수집', 'Import'),
-      copy('분류·복구', 'Validate and resume'),
-      copy('원문 검색', 'Retrieve'),
-      copy('인용 대조', 'Check citations'),
+      step('원문 보존', 'Store source', 'CAS · Journal'),
+      step('후보 검색', 'Rank passages', 'FTS5 · BM25'),
+      step('원문 읽기', 'Read passage', 'Claude · Codex'),
+      step('인용 검증', 'Verify quote', 'SHA-256 · 문자열', 'SHA-256 · Text'),
     ],
+    focus: {
+      title: copy(
+        '원문과 검색 인덱스를 분리한 구조',
+        'How the team separated source files from search',
+      ),
+      rows: [
+        {
+          title: copy('원문과 이력', 'Source history'),
+          text: copy(
+            '내용의 해시를 주소로 쓰는 저장소(CAS)에 원문을 두고, 변경 사항은 순서대로 추가하는 저널에 기록합니다.',
+            'A content-addressed store (CAS) holds originals by hash. An append-only journal records changes in order.',
+          ),
+        },
+        {
+          title: copy('검색 인덱스', 'Search index'),
+          text: copy(
+            'SQLite 인덱스는 원문과 이력에서 다시 만들 수 있습니다. 본문을 중복 저장하지 않는 FTS5 인덱스에서 검색어가 포함된 구간을 찾고 BM25로 순위를 매깁니다.',
+            'A rebuildable, contentless SQLite FTS5 index finds passages matching the query terms. BM25 ranks the candidates.',
+          ),
+        },
+        {
+          title: copy('답변 생성', 'Answer generation'),
+          text: copy(
+            'Claude와 Codex가 인증과 모델 호출을 맡습니다. 호스트는 검색 결과가 가리키는 버전의 원문 구간을 읽고 답변에 인용합니다.',
+            'The host, Claude or Codex, handles authentication and model calls. It reads the indicated passage from the retrieved version and quotes it in the answer.',
+          ),
+        },
+      ],
+    },
     decisions: [
       {
+        title: copy('손상된 큐에서도 수집을 이어 가기', 'Recovering a damaged import queue'),
+        text: copy(
+          'LLM이 제안한 분류를 검사하고 문서별 처리 상태를 기록했습니다. 작업 큐를 읽지 못하면 손상된 큐와 이미 수집한 자료를 보존하고, 진행 기록을 기준으로 남은 작업을 재개하도록 했습니다.',
+          'I validated classifications suggested by the LLM and recorded import progress. Recovery kept the damaged queue and previously imported files, then used the progress record to resume the remaining work.',
+        ),
+      },
+      {
         title: copy(
-          '작업 큐가 손상됐을 때 기존 문서 보존하기',
-          'Preserving documents through a damaged queue',
+          '검증에 실패한 링크만 제외하기',
+          'Keeping valid citations when one source fails',
         ),
         text: copy(
-          'LLM이 제안한 문서 분류를 검사하고 수집 진행 상태를 기록했습니다. 작업 큐가 손상돼도 원래 큐와 이미 수집한 자료를 보존하고, 중단한 지점부터 처리를 이어 가도록 복구 절차를 구현했습니다.',
-          'I validated LLM classification suggestions and recorded import progress. When a queue was damaged, the recovery path kept the original queue and existing documents so processing could resume.',
-        ),
-      },
-      {
-        title: copy('검색한 문서와 실제 인용문을 따로 확인하기', 'Checking quotes after retrieval'),
-        text: copy(
-          '팀에서 SQLite FTS5와 BM25로 원문 후보를 찾는 검색 기능을 개발했습니다. 저는 원문과 사본의 SHA-256 해시를 대조하고 인용 문자열과 날짜를 확인했습니다. 파일이 바뀌거나 읽히지 않으면 검증할 수 없는 링크를 제외했습니다.',
-          'The team used SQLite FTS5 and BM25 to retrieve likely passages. I compared SHA-256 hashes, checked the quoted text and dates, and excluded links I could no longer verify after a file changed or became unreadable.',
+          '파일의 변경 여부와 원문·사본의 SHA-256을 확인한 뒤 인용 문자열과 날짜·시간·요일을 대조했습니다. 한 파일이 바뀌거나 읽히지 않아도 다른 문서에서 검증한 인용은 유지했습니다.',
+          'I checked file fingerprints, compared SHA-256 hashes of the source and its copy, then checked the quote, date, time and weekday. A changed or unreadable file invalidated only the affected links.',
         ),
       },
       {
-        title: copy('운영체제에 따른 파일 처리 차이 검증하기', 'Testing file handling across platforms'),
+        title: copy(
+          '본문을 남기지 않고 파일 오류 추적하기',
+          'Diagnosing file errors without logging content',
+        ),
         text: copy(
-          'Windows의 경로 처리와 파일 교체 과정에서 생기는 예외를 보완하고 Linux와 Windows에서 회귀 테스트를 수행했습니다. 로그에는 원문을 남기지 않고 문제를 찾는 데 필요한 정보만 기록했습니다.',
-          'I handled Windows path and file-replacement edge cases and ran regressions on Linux and Windows. Diagnostics kept limited metadata and omitted document text.',
+          '작업 상태와 민감한 값을 가린 메타데이터만 로그에 남겼습니다. Windows에서 폴더 연결 지점(junction)을 지날 때와 파일을 원자적으로 교체할 때 발생하는 예외를 보완하고 Linux와 Windows에서 회귀 테스트를 수행했습니다.',
+          'I logged job state and masked metadata, handled Windows directory junctions and atomic file replacement errors, and ran regression tests on Linux and Windows.',
         ),
       },
     ],
+    resultTitle: copy('회귀 테스트와 검증 범위', 'Regression tests and scope'),
     result: copy(
-      '중단된 수집을 재개하고 검증된 인용 링크로 출처를 확인할 수 있게 했습니다. 검증 범위는 파일과 인용문의 일치 여부입니다. 2026년 10월 코어 개발을 마쳤고, 일부 환경의 수동 검증은 남아 있었습니다.',
-      'Users could resume imports and follow verified quotes to their sources. These checks cover source integrity and quoted text. Core development finished in October 2026 with some manual platform checks still pending.',
+      '수집을 재개하고 인용문이 해당 버전의 원문과 일치하는지 확인할 수 있게 했습니다. 답변의 의미적 정확성은 별도로 평가해야 합니다. 2026년 10월 코어 개발을 마쳤고 일부 운영체제와 GUI의 수동 검증이 남아 있었습니다.',
+      'Users could resume imports and verify that each quote matched its source version. Semantic accuracy needs a separate evaluation. Core work finished in October 2026, with some manual platform and GUI checks pending.',
     ),
   },
   {
@@ -80,52 +131,99 @@ export const featured: Project[] = [
       'AI 배너 생성·편집 백엔드를 개발하고, 후속 작업이 실패해도 완성된 시안을 보존하도록 구현했습니다.',
       'I built the AI banner backend so completed designs survive failures in later processing steps.',
     ),
-    role: copy('팀 개발 · 배너 기능 백엔드', 'Team project · Banner generation and editing backend'),
-    tech: ['FastAPI', 'Celery', 'Redis', 'MongoDB'],
-    blogPost: 'vaetki-banner-backend',
-    press: 'https://nc-ai.com/ko/newsroom/press/vaetki-commerce-launch',
-    problem: copy(
-      '상품 이미지와 대화형 요청으로 마케팅 배너를 만들고 편집하는 기능입니다. 같은 시안을 두 번 편집했는데 첫 번째 요청이 늦게 끝나면 어떤 결과를 보여줘야 할까요? 배너는 저장됐는데 썸네일만 실패하면 어디서부터 다시 시작해야 할까요?',
-      'This feature turns product images and prompts into editable banners. If the first of two edits finishes last, which design should the user see? If a thumbnail fails after the banner was saved, which step should run again?',
+    lead: copy(
+      '상품 사진과 대화형 요청으로 마케팅 배너를 만드는 서비스에서 생성·조회·리사이즈·편집 API와 AI 서비스 연동, 비동기 처리와 결과 알림을 맡았습니다.',
+      'I built APIs to generate, retrieve, resize and edit banners from product photos and prompts. I integrated AI services, background processing and result notifications.',
     ),
-    steps: [
-      { ...copy('요청 접수', 'Accept request'), tool: 'FastAPI' },
-      { ...copy('비동기 생성', 'Run AI job'), tool: 'Redis · Celery' },
-      { ...copy('시안 저장', 'Save design'), tool: 'MongoDB' },
-      { ...copy('결과 알림', 'Notify client'), tool: 'Socket.IO' },
+    role: copy(
+      '팀 개발 · 배너 기능 백엔드 및 Dev/RC 배포',
+      'Team project · Banner backend and Dev/RC deployments',
+    ),
+    tech: ['FastAPI', 'Celery', 'Redis', 'MongoDB'],
+    notes: [
+      {
+        slug: 'vaetki-banner-backend',
+        label: copy('작업 상태와 크레딧 설계', 'Jobs and credits (KO)'),
+      },
     ],
+    press: 'https://nc-ai.com/ko/newsroom/press/vaetki-commerce-launch',
+    challenge: copy(
+      '시안은 저장됐는데 썸네일 생성만 실패한다면?',
+      'What if only the thumbnail fails?',
+    ),
+    problem: copy(
+      '전체 요청을 실패로 표시하면 사용자가 이미 완성된 배너를 다시 만들 수 있습니다. 성공으로 표시하면 복구해야 할 단계가 가려집니다. 시안 저장, 크레딧 확정, 썸네일 처리와 알림의 상태를 따로 추적했습니다.',
+      'A single failure flag could lead a user to regenerate a finished design. A single success flag could hide unfinished work. I tracked the design, credit confirmation, thumbnail and notification separately.',
+    ),
+    flowTitle: copy('배너 백엔드 처리 흐름', 'Banner backend architecture'),
+    steps: [
+      step('요청 접수', 'Accept request', 'FastAPI'),
+      step('AI 생성·편집', 'Run AI job', 'Redis · Celery'),
+      step('시안 저장', 'Save design', 'MongoDB'),
+      step('결과 알림', 'Notify client', 'Pub/Sub · Socket.IO'),
+    ],
+    focus: {
+      title: copy('실패한 시점에 따라 달라지는 복구 방식', 'Recovery by failure point'),
+      rows: [
+        {
+          title: copy('확정 전 작업 실패', 'Before confirmation'),
+          text: copy(
+            '생성·편집이 실패하면 예약한 크레딧의 취소를 요청합니다. 취소도 실패하면 거래 ID와 오류를 남깁니다.',
+            'A failed generation or edit triggers a cancellation attempt for the reserved credits. If that fails, the transaction ID and error are recorded.',
+          ),
+        },
+        {
+          title: copy('확정 응답 누락', 'Missing confirmation'),
+          text: copy(
+            '외부 API가 이미 크레딧을 확정했을 수 있습니다. 확정 요청을 시작한 뒤에는 자동 취소를 보류하고 해당 거래를 따로 확인할 수 있게 했습니다.',
+            'The credit service may have committed the charge. Once confirmation starts, the transaction is recorded for review without automatically cancelling it.',
+          ),
+        },
+        {
+          title: copy('저장 후 후처리 실패', 'After saving'),
+          text: copy(
+            '저장된 시안과 유효한 이미지 경로는 유지합니다. 썸네일 갱신이나 결과 전달 중 실패한 단계만 다시 실행할 수 있습니다.',
+            'The saved design and valid image references remain available. Thumbnail generation or delivery can be retried independently.',
+          ),
+        },
+      ],
+    },
     decisions: [
       {
-        title: copy('긴 AI 작업을 요청 처리와 분리하기', 'Moving image generation off the request path'),
+        title: copy(
+          '요청 접수부터 결과 알림까지 작업 ID로 추적하기',
+          'Following a job from request to notification',
+        ),
         text: copy(
-          'FastAPI에서 요청을 받은 뒤 Redis와 Celery를 통해 워커에 이미지 생성을 맡겼습니다. 작업 ID로 진행 상태를 추적하고 Socket.IO로 사용자 화면에 결과를 전달했습니다.',
-          'FastAPI accepted the request and dispatched generation to a Celery worker through Redis. I tracked progress by job ID and sent results to the client over Socket.IO.',
+          'FastAPI가 요청을 접수하면 Celery 워커가 AI 서비스에 이미지 생성과 문구 수정을 요청합니다. 시안과 편집 대상을 작업 ID에 연결하고 MongoDB에 진행 상태를 저장했습니다. Redis Pub/Sub과 Socket.IO를 통해 화면에 결과를 전달했습니다.',
+          'FastAPI accepted requests and Celery workers handled image generation and text edits. I associated each job ID with its design and edit target, persisted progress in MongoDB and delivered events via Redis Pub/Sub and Socket.IO.',
         ),
       },
       {
         title: copy(
-          '늦게 도착한 결과가 새 시안을 덮어쓰지 않게 하기',
-          'Keeping a late response from overwriting a newer edit',
+          '실행할 때는 잠금, 저장할 때는 버전 확인',
+          'Locking at execution and checking versions at write time',
         ),
         text: copy(
-          '시안별로 작업 잠금을 적용하고 MongoDB에서 버전이 일치할 때만 결과를 갱신했습니다. 새 이미지가 정상적으로 저장된 뒤에만 화면에서 참조하는 이미지 경로를 바꿨습니다.',
-          'I locked each design separately and made MongoDB updates conditional on its version. The image reference changed only after a valid replacement had been saved.',
+          'MongoDB에서 시안별 고유 키와 만료 시각으로 동시 작업을 제한했습니다. 잠금이 만료된 뒤 이전 워커가 뒤늦게 끝날 수도 있어, 편집 시작 시 읽은 버전이 현재 버전과 일치할 때만 갱신했습니다.',
+          'I used a unique MongoDB lock key and an expiry per design. An earlier worker could still finish after its lock expired, so its write had to match the version read at the start of the edit.',
         ),
       },
       {
         title: copy(
-          '크레딧을 취소할 수 있는 시점 구분하기',
-          'Deciding when a credit reservation can be cancelled',
+          '새 이미지가 저장된 뒤에 참조 교체하기',
+          'Switching image references after a successful save',
         ),
         text: copy(
-          '크레딧을 예약하고 확정 절차를 시작하기 전에 실패한 경우에만 예약 취소를 시도했습니다. 확정을 시작한 후의 오류와 예약 취소 실패는 따로 기록해 확인할 수 있게 했습니다.',
-          'I attempted cancellation only for failures before credit confirmation began. I recorded later errors and failed cancellations separately so they could be reviewed.',
+          '원본·편집본·썸네일은 각각 저장에 성공한 뒤에만 기존 참조를 교체했습니다. 재시도할 때는 큐와 작업 상태, 저장된 결과를 함께 확인해 이미 완료한 단계를 보존했습니다.',
+          'I replaced each reference only after saving the corresponding original, edit or thumbnail. Retries checked the queue, job state and stored outputs to preserve completed work.',
         ),
       },
     ],
+    resultTitle: copy('시안 복구와 배포 자동화', 'Recovery and deployment'),
     result: copy(
-      '썸네일 처리에 실패해도 저장한 시안과 유효한 기존 이미지 경로를 보존했습니다. 실패 이력을 확인하고 필요한 후속 작업을 다시 실행할 수 있도록 구현했습니다.',
-      'Saved designs and valid image references survived thumbnail failures. The system recorded failed steps and supported retrying the remaining work.',
+      '사용자가 완성된 시안을 다시 생성할 필요 없이 실패한 후속 작업만 재시도할 수 있게 했습니다. 개발 환경과 릴리스 후보 환경(Dev/RC)은 Jenkins·Helm·Argo CD로 배포를 자동화했고, 운영 배포는 별도 팀이 담당했습니다.',
+      'Users could keep completed designs and retry unfinished steps. I automated development and release-candidate deployments with Jenkins, Helm and Argo CD. A separate team handled production.',
     ),
   },
 ]
@@ -136,37 +234,89 @@ export const other: Project[] = [
     title: 'Dainos Finder',
     period: '2026.10',
     description: copy('계약서 검토부터 승인 이력 관리까지', 'Contract review and approval history'),
-    role: copy('팀 개발 · 계약 검토 웹 및 API', 'Team project · Web app and API'),
-    tech: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'SSE'],
-    problem: copy(
-      '여러 계약서에서 충돌하는 조항을 확인한 뒤, 검토자가 어떤 근거로 문안을 수정하고 승인했는지 추적할 수 있어야 했습니다.',
-      'Reviewers needed to resolve conflicting clauses across contracts and trace the evidence behind each edit and approval.',
+    lead: copy(
+      '여러 계약서에서 충돌하는 조항을 찾아 적용할 문안을 정하고, AI의 판정 근거와 검토자의 최종 결정을 함께 확인하는 웹 화면과 API를 개발했습니다.',
+      'I built the web app and API for resolving conflicting clauses across contracts, checking the evidence behind AI findings and recording the reviewer’s final decision.',
     ),
+    role: copy('팀 개발 · 계약 검토 웹 및 API', 'Team project · Review interface and API'),
+    tech: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'SSE'],
+    challenge: copy(
+      'AI가 검토하는 동안 조항을 수정하면?',
+      'What if a reviewer edits a clause mid-analysis?',
+    ),
+    problem: copy(
+      '검토자가 충돌을 해소해 적용 문안을 바꿔도, 에이전트는 그 전에 읽은 조항으로 판정을 마칠 수 있습니다. 판정이 어떤 입력을 사용했는지 확인하고 현재 문안에 유효한 결과만 반영하도록 했습니다.',
+      'An agent might finish analyzing a clause after a reviewer has resolved a conflict and changed the wording. I tied each finding to the input it analyzed so only applicable results could be recorded.',
+    ),
+    flowTitle: copy('계약 검토와 승인 절차', 'Contract review and approval'),
     steps: [
-      copy('문서 등록', 'Register'),
-      copy('충돌 검토', 'Resolve conflicts'),
-      copy('판정 기록', 'Record findings'),
-      copy('승인', 'Approve'),
+      step('문서 등록', 'Register', '조항 · 원문 위치', 'Clauses · Sources'),
+      step('충돌 해소', 'Resolve conflicts', '우선순위 · 태그', 'Priority · Tags'),
+      step('판정 검토', 'Check findings', '근거 · 입력 버전', 'Evidence · Revision'),
+      step('대응안 승인', 'Review draft', '승인 · 반려 이력', 'Decision history'),
     ],
+    focus: {
+      title: copy('검토 화면과 판정 에이전트의 역할', 'Where review state lives'),
+      rows: [
+        {
+          title: copy('검토 화면', 'Review interface'),
+          text: copy(
+            'React와 TypeScript로 조항과 원문 위치를 연결했습니다. 사용자가 충돌을 해소하고 태그를 확정하면 HTTP로 실행을 요청하고 SSE로 진행 상황을 받습니다. 취소와 오류도 화면에서 처리했습니다.',
+            'I linked each clause to its source in React and TypeScript. Once reviewers resolve conflicts and confirm tags, the UI starts a run over HTTP and consumes SSE progress, including cancellation and error handling.',
+          ),
+        },
+        {
+          title: copy('검토 상태와 API', 'Review API'),
+          text: copy(
+            'FastAPI와 PostgreSQL에서 검토 단계와 판정 입력을 관리했습니다. 팀의 판정 에이전트가 기준 상태를 읽고 근거와 결과를 제출하면 API에서 반영 조건을 검사합니다.',
+            'I managed stages and inputs in FastAPI and PostgreSQL. The team’s assessment agent reads that state and submits findings with evidence. The API decides whether to accept them.',
+          ),
+        },
+        {
+          title: copy('모델과 번역', 'Model integration'),
+          text: copy(
+            '팀은 사내 VAETKI LLM을 vLLM으로 서빙하고 LiteLLM으로 요청을 라우팅했습니다. 저는 페이지별 번역을 별도로 저장하고 재사용해 번역문을 열어도 원문과 판정 입력이 유지되도록 했습니다.',
+            'The team served the internal VAETKI LLM with vLLM and routed calls through LiteLLM. I stored and reused page translations separately so viewing a translation left the source and assessment input intact.',
+          ),
+        },
+      ],
+    },
     decisions: [
       {
-        title: copy('오래된 판정 결과 차단', 'Rejecting stale results'),
+        title: copy(
+          '사람의 편집과 AI 판정에 각각 맞는 버전 검사',
+          'Checking the right revision for each writer',
+        ),
         text: copy(
-          'PostgreSQL 행 잠금 안에서 현재 검토 단계와 입력 버전을 확인했습니다. 사용자가 내용을 수정한 뒤 이전 입력으로 생성된 판정이 도착해도 새 문안을 덮어쓰지 않게 했습니다.',
-          'I checked review stages and input revisions under a PostgreSQL row lock so that a stale agent result could not overwrite a newer edit.',
+          'PostgreSQL 행 잠금을 획득한 뒤 현재 단계를 다시 읽었습니다. 사람의 수정에는 화면에서 읽은 실행 버전을, 에이전트의 판정에는 분석에 사용한 입력 버전을 대조했습니다. 재전송된 요청은 중복 키와 입력값을 함께 비교했습니다.',
+          'Under a PostgreSQL row lock, I rechecked the stage. Human edits had to match the run revision shown in the UI. Agent writes had to match the analyzed input revision. Retries were checked against both the idempotency key and the payload.',
         ),
       },
       {
-        title: copy('반려된 초안과 승인 당시 문안 보존', 'Keeping drafts and approval records'),
+        title: copy(
+          '근거와 미결 항목을 확인한 뒤 다음 단계로',
+          'Checking evidence before advancing',
+        ),
         text: copy(
-          'React와 FastAPI로 검토 화면과 API를 개발했습니다. 반려 시 초안을 유지하고 승인 시점의 문안은 별도로 남겼습니다. SSE 스트림 취소와 오류 처리도 구현했습니다.',
-          'I built the React and FastAPI workflow, saved rejected drafts, preserved the wording at approval, and handled SSE cancellation and errors.',
+          '판정 근거가 가리키는 원문 위치를 확인하고 미해결 충돌, 보류 항목, 누락된 대응안이 남아 있으면 해당 단계를 완료할 수 없도록 API에서 검사했습니다.',
+          'I checked the source location behind each finding. The API blocked progression at the relevant stage if conflicts, deferred items or missing responses remained.',
+        ),
+      },
+      {
+        title: copy(
+          '반려된 초안과 승인 당시 문안 보존하기',
+          'Preserving drafts and the exact text approved',
+        ),
+        text: copy(
+          '반려하면 작성 중이던 대응안을 유지해 다시 수정할 수 있게 했습니다. 승인할 때는 그 시점의 문안을 이력에 따로 남겨 나중에도 어떤 내용에 동의했는지 확인할 수 있게 했습니다.',
+          'A rejected response stayed editable. On approval, I saved the wording in the decision history so a later reader could see exactly what the reviewer accepted.',
         ),
       },
     ],
+    resultTitle: copy('검토 단계별 회귀 테스트', 'Testing review state transitions'),
     result: copy(
-      '검토 웹과 API를 구현하고 합성 문서와 고정된 에이전트 응답으로 회귀 테스트를 진행했습니다. 2026년 10월 당시 실제 판정 에이전트와의 통합 검증은 진행 중이었습니다.',
-      'I tested the web app and API with synthetic documents and fixed agent responses. Live integration checks were still in progress in October 2026.',
+      '2026년 10월 22일 기준 웹과 API를 구현하고 pytest·Vitest·Playwright로 회귀 테스트를 진행했습니다. 합성 계약서와 고정한 에이전트 응답으로 DB 상태 전이를 검증했으며, 실제 판정 에이전트 연동과 사용자 인수 테스트는 진행 중이었습니다.',
+      'By October 22, 2026, I had implemented the web app and API and run regressions with pytest, Vitest and Playwright. Synthetic contracts and fixed agent replies exercised database transitions. Live agent integration and user acceptance testing were still in progress.',
     ),
   },
   {
@@ -177,83 +327,230 @@ export const other: Project[] = [
       'AI 회의록 데스크톱 앱 단독 개발',
       'AI meeting notes desktop app, built independently',
     ),
-    role: copy('사내 사이드 프로젝트 · 단독 개발', 'Internal side project · Solo developer'),
-    tech: ['Tauri', 'Svelte', 'Rust', 'SQLite', 'MCP'],
-    blogPost: 'agp-note-workflow',
-    problem: copy(
-      '회의 내용을 요약해 공유할 때 참석자가 원문을 확인하고 후속 업무를 게시하기 전에 수정할 수 있어야 했습니다.',
-      'Meeting participants needed to check summaries against the transcript and review follow-up work before publishing.',
+    lead: copy(
+      '회의 녹음을 발언자별로 전사하고, 요약의 근거가 된 발언을 확인한 뒤 Confluence에 회의록을 게시하고 Jira에 후속 작업을 등록하는 앱을 만들었습니다.',
+      'I built a desktop app that transcribes meetings by speaker, links summaries to the original conversation and publishes reviewed notes to Confluence and selected tasks to Jira.',
     ),
-    steps: [
-      copy('전사', 'Transcribe'),
-      copy('원문 연결', 'Link source'),
-      copy('검토', 'Review'),
-      copy('게시', 'Publish'),
+    role: copy('사내 사이드 프로젝트 · 단독 개발', 'Internal side project · Solo developer'),
+    tech: ['Tauri 2', 'Svelte', 'Rust', 'SQLite', 'MCP', 'Velopack'],
+    notes: [
+      {
+        slug: 'agp-note-workflow',
+        label: copy('전사와 게시 흐름 설계', 'Transcription and publishing (KO)'),
+      },
     ],
+    challenge: copy('회의 기록은 로컬에, AI 처리는 어디서?', 'Where does the meeting data go?'),
+    problem: copy(
+      'Tauri 2와 Svelte로 검토 화면을 만들고 Rust에서 음성 처리와 작업 실행을 관리했습니다. 회의 기록과 작업 상태는 SQLite에 저장했습니다. 전사 API와 실험용 로컬 음성 엔진을 연결하고, 전사와 요약의 실행 방식을 따로 선택할 수 있게 했습니다. 로컬에서 전사해도 기본 요약은 외부 API를 사용합니다.',
+      'I built the review UI with Tauri 2 and Svelte, managed audio and jobs in Rust and stored meeting records and job state in SQLite. Users can choose an API or an experimental local engine for transcription. Even with local transcription, the default summary path sends text to an external API.',
+    ),
+    flowTitle: copy('녹음부터 업무 등록까지', 'From recording to follow-up'),
+    steps: [
+      step('전사·화자 분리', 'Transcribe', '전사 API 또는 로컬', 'API or local engine'),
+      step('발언 교정', 'Review speakers', '원본 · 교정본', 'Original and edits'),
+      step('요약·근거 확인', 'Summarize', '발언 구간 · 버전', 'Segments · Revision'),
+      step('확인 후 게시', 'Review and post', 'Confluence · Jira'),
+    ],
+    focus: {
+      title: copy('전사·화자 분석·요약 모델', 'Speech, speaker and summary models'),
+      rows: [
+        {
+          title: copy('로컬 전사 · GPU', 'Local speech · GPU'),
+          model: copy('MOSS Transcribe Diarize 0.9B', 'MOSS Transcribe Diarize 0.9B'),
+          text: copy(
+            '전사와 화자 분리를 함께 처리합니다. Python과 CUDA 의존성은 Rust 앱과 분리한 실행 팩에 담았습니다.',
+            'This option transcribes speech and identifies speaker turns together. A separate runtime pack isolates Python and CUDA dependencies from the Rust app.',
+          ),
+        },
+        {
+          title: copy('네이티브 · 실험', 'Native · Experimental'),
+          model: copy('Whisper Large v3 · NeMo', 'Whisper Large v3 · NeMo'),
+          text: copy(
+            'Rust에서 CTranslate2와 Candle을 사용해 전사와 화자 분석을 실행하는 경로를 실험했습니다.',
+            'I tested a native path for transcription and speaker analysis in Rust with CTranslate2 and Candle.',
+          ),
+        },
+        {
+          title: copy('화자 분석 · CPU', 'Speaker analysis · CPU'),
+          model: copy(
+            'pyannote Segmentation 3, CAM++, Whisper Small',
+            'pyannote Segmentation 3, CAM++, Whisper Small',
+          ),
+          text: copy(
+            '세 모델을 조합해 CPU에서 화자별 발언 구간을 분석하고 전사문을 음성의 해당 시점에 맞췄습니다.',
+            'I combined these models to analyze speaker turns and align the transcript with the audio on CPU.',
+          ),
+        },
+        {
+          title: copy('기본 요약', 'Default summary'),
+          model: copy(
+            'OpenAI·Claude API 호환 외부 LLM',
+            'External LLM via OpenAI- or Claude-compatible APIs',
+          ),
+          text: copy(
+            '결정 사항, 후속 작업, 미해결 질문을 구분하고 발언에서 확인할 수 없는 담당자와 기한은 비워 두도록 했습니다.',
+            'Summaries separate decisions, follow-up tasks and open questions. Owners and deadlines stay blank unless the speakers specified them.',
+          ),
+        },
+        {
+          title: copy('로컬 요약 · Labs', 'Local summary · Labs'),
+          model: copy('Qwen3 4B Q4_K_M · llama.cpp', 'Qwen3 4B Q4_K_M · llama.cpp'),
+          text: copy(
+            'Labs에서 선택하면 양자화한 모델을 사용자 PC에서 실행해 회의 내용을 요약합니다.',
+            'Users can opt into Labs to summarize the meeting on their computer with the quantized model.',
+          ),
+        },
+      ],
+    },
     decisions: [
       {
-        title: copy('요약에서 원문으로 돌아가기', 'Tracing a summary to its source'),
+        title: copy(
+          '화자를 다시 분석해도 교정본 유지하기',
+          'Keeping human edits across speaker analysis runs',
+        ),
         text: copy(
-          'Tauri와 Svelte로 검토 화면을 만들고 Rust와 SQLite로 원문과 교정본을 보존했습니다. 요약을 확인할 때 해당 발언과 주변 맥락을 함께 볼 수 있게 했습니다.',
-          'I built the review UI in Tauri and Svelte, kept both original and corrected transcripts with Rust and SQLite, and linked summaries to the surrounding conversation.',
+          '화자 이름을 고친 뒤 분석을 다시 실행해도 교정 내용을 잃지 않도록 원본 음성, 최초 전사, 사용자 교정본을 구분했습니다. 요약에서 발언 구간으로 돌아가 앞뒤 대화를 확인할 수 있게 했습니다.',
+          'I kept the recording, first transcript and user corrections separate so a new speaker analysis could preserve corrected names. A summary links back to its supporting segment and surrounding conversation.',
         ),
       },
       {
-        title: copy('외부로 전달할 내용 검토', 'Controlling external actions'),
+        title: copy(
+          '요약 도중 전사문이 바뀌면 다시 읽기',
+          'Keeping a summary on one transcript revision',
+        ),
         text: copy(
-          '외부 AI에 전달할 데이터의 범위와 MCP 작업 권한을 나누고, 게시 전 내용을 확인할 수 있도록 했습니다.',
-          'I scoped data transfers to external AI services and MCP permissions, then added a review step before publication.',
+          'MCP 도구로 긴 전사문을 나눠 읽을 때마다 버전을 비교했습니다. 중간에 발언이 수정되면 처음부터 다시 읽고, 이미 저장한 요약도 원문 변경 여부를 확인한 뒤에만 게시하도록 했습니다.',
+          'I checked the revision on each chunk read through MCP. If someone edited the transcript mid-read, the client had to restart. Saved summaries were checked against the current transcript before publication.',
+        ),
+      },
+      {
+        title: copy('MCP 재연결 시 중복 전사 방지하기', 'Handling an interrupted MCP request'),
+        text: copy(
+          'MCP가 전사 명령을 접수하면 작업 ID를 반환하고, 클라이언트는 이 ID로 완료 여부를 조회합니다. SQLite에 요청과 결과를 기록해 같은 요청 ID와 입력으로 재시도할 수 있게 했습니다. 입력이 달라지면 충돌로 처리하고, 비용이 발생할 수 있는 중단 작업은 자동 재실행하지 않았습니다.',
+          'The MCP client receives a job ID and uses it to check completion after reconnecting. SQLite stores requests and results. Retrying with the same request ID requires identical input. I disabled automatic replay of interrupted calls that might incur charges.',
+        ),
+      },
+      {
+        title: copy(
+          '게시 직전에 내용과 대상 다시 확인하기',
+          'Publishing exactly what the user reviewed',
+        ),
+        text: copy(
+          'MCP 도구를 실행할 때 프로젝트 권한을 확인하고 외부 AI로 보낼 데이터 범위를 제한했습니다. 미리보기 뒤 요약이나 게시 대상이 바뀌면 다시 확인을 받습니다. 게시 결과와 원격 ID를 회의별로 남겨 제목이 같은 다른 문서를 덮어쓰지 않도록 했습니다.',
+          'I checked project permissions when an MCP tool ran and limited the data sent to external AI. A change in the summary or destination after preview required renewed confirmation. I saved remote IDs with each meeting to avoid overwriting unrelated pages with the same title.',
         ),
       },
     ],
+    resultTitle: copy('Windows 패키징과 업데이트 복구', 'Windows packaging and update recovery'),
     result: copy(
-      '로컬 기록을 보존하면서 사용자가 검토한 회의록과 후속 업무를 Confluence와 Jira에 게시할 수 있게 했습니다.',
-      'Users could publish reviewed notes and follow-up tasks to Confluence and Jira while retaining their local records.',
+      '모델 버전과 파일 크기, SHA-256을 고정하고 Velopack과 CI로 Windows 11 x64 내부 배포용 패키지를 만들었습니다. 업데이트 메타데이터의 Ed25519 서명과 패키지 해시를 검증하고, 전사 중에는 재시작을 제한했습니다. 업데이트가 중단되면 복구할 수 있도록 구현했습니다.',
+      'I pinned model revisions, file sizes and SHA-256 hashes and built internal Windows 11 x64 packages with Velopack and CI. The updater verifies Ed25519 signatures on metadata and checks package hashes. It defers restarts during transcription and can recover from interrupted updates.',
     ),
   },
   {
     id: 'dainos',
     title: 'Agent Platform',
     period: '2026',
-    description: copy('에이전트 실행·승인과 요청 추적', 'Agent execution, approvals and request tracing'),
+    description: copy(
+      '에이전트 실행·승인과 요청 추적',
+      'Agent execution, approvals and request tracing',
+    ),
+    lead: copy(
+      '메일과 문서에서 업무를 찾고 관련 근거를 확인하는 에이전트 PoC를 팀과 개발했습니다. 실행 API와 사용자 승인, 중단된 작업의 복구를 맡고 모델·도구 호출을 추적할 수 있게 했습니다.',
+      'I helped build an agent proof of concept for finding tasks and supporting evidence in email and documents. I worked on execution APIs, approval, recovery and tracing across model and tool calls.',
+    ),
     role: copy(
-      '팀 개발 · 에이전트 PoC 및 관측',
-      'Team project · Agent proofs of concept and observability',
+      '팀 개발 · 에이전트 실행 기반과 지식 서비스 연동',
+      'Team project · Agent runtime and knowledge service integration',
     ),
     tech: ['Pydantic AI', 'DBOS', 'PostgreSQL', 'pgvector', 'OpenTelemetry'],
-    blogPost: 'dainos-agentic-platform',
-    problem: copy(
-      '사용자의 승인을 기다리는 에이전트는 중단된 작업을 다시 이어 가야 합니다. 실행이 여러 서비스에 걸쳐 있어 어느 단계에서 멈췄는지 찾기도 어려웠습니다.',
-      'An agent waiting for approval must be able to resume. With execution spanning multiple services, it was hard to tell where a request had stalled.',
-    ),
-    steps: [
-      copy('요청', 'Request'),
-      copy('사용자 승인', 'Approval'),
-      copy('실행 재개', 'Resume'),
-      copy('결과 확인', 'Result'),
+    notes: [
+      {
+        slug: 'dainos-agentic-platform',
+        label: copy('실행과 복구 설계', 'Execution and recovery (KO)'),
+      },
+      {
+        slug: 'llm-ops-opentelemetry',
+        label: copy('모델·도구 호출 추적', 'Model and tool tracing (KO)'),
+      },
     ],
+    challenge: copy(
+      '승인을 기다리다가 브라우저를 닫으면?',
+      'What if the browser closes during approval?',
+    ),
+    problem: copy(
+      '사용자가 도구 실행을 승인하기까지 시간이 걸리고, 그사이 화면과 서버의 연결이 끊길 수 있습니다. 서버에 승인 대기 상태와 실행 이력을 저장해 사용자가 돌아오면 같은 작업을 이어 갈 수 있도록 했습니다.',
+      'A tool may need approval long after the browser disconnects. I persisted the pending decision and execution history so the user could return and continue the same run.',
+    ),
+    flowTitle: copy('승인이 필요한 도구의 실행 흐름', 'Execution for tools requiring approval'),
+    steps: [
+      step('실행 요청', 'Start run', 'FastAPI'),
+      step('승인 대기', 'Await approval', 'DBOS · PostgreSQL'),
+      step('도구 실행 재개', 'Resume tool', 'Pydantic AI'),
+      step('진행·결과 확인', 'Check outcome', 'SSE · 상태 조회', 'SSE · Status API'),
+    ],
+    focus: {
+      title: copy('실행과 문서 검색을 나눈 구조', 'How execution and retrieval fit together'),
+      rows: [
+        {
+          title: copy('에이전트 실행', 'Agent runtime'),
+          text: copy(
+            '코어는 모델과 도구 호출을, 오케스트레이터는 세션과 실행 이벤트를 관리합니다. 저는 도구 실행 권한을 검사하고 승인 결과를 해당 세션의 재개 절차에 연결했습니다.',
+            'The core invokes models and tools. The orchestrator manages sessions and events. I checked tool permissions and connected approval decisions to resumption of the corresponding session.',
+          ),
+        },
+        {
+          title: copy('메모리 검색', 'Memory search'),
+          text: copy(
+            'PostgreSQL에 세션과 이벤트, 에이전트 메모리를 저장했습니다. pgvector로 유사한 대화 기록을 검색할 때 사용자와 조직의 접근 범위를 검색 조건에 적용했습니다.',
+            'I stored sessions, events and memory in PostgreSQL. Similarity searches with pgvector were scoped to the current user and organization.',
+          ),
+        },
+        {
+          title: copy('문서 질의', 'Document queries'),
+          text: copy(
+            '웹 콘솔의 요청은 FastAPI BFF가 받아 지식 서비스로 보냅니다. 서비스에서 문서 접근 권한을 확인한 뒤 검색 코어(KB Core)에 질의하고 화면에 답변과 출처를 전달합니다.',
+            'A FastAPI backend for the web console forwards queries to the knowledge service. It checks document access before querying KB Core and returning the answer and sources to the UI.',
+          ),
+        },
+      ],
+    },
     decisions: [
       {
-        title: copy('세션과 사용자별 접근 범위 관리', 'Managing sessions and user access'),
+        title: copy(
+          '같은 문서 작업이 다시 도착했을 때 복구하기',
+          'Recovering a redelivered document job',
+        ),
         text: copy(
-          '실행 API와 DBOS 세션에 승인·재개 절차를 연결했습니다. 메모리와 문서 검색에서는 사용자별 접근 범위를 구분했습니다.',
-          'I connected approval and resume paths to the execution API and DBOS sessions, and scoped memory and document access by user.',
+          'NATS로 전달되는 문서 처리 작업에 실행 권한의 유효 기간(lease)을 두고, 데이터를 반영한 단계를 저널에 기록했습니다. 작업이 다시 도착하면 실행 주체와 반영 이력을 확인해 처리할 단계를 결정했습니다.',
+          'For document processing jobs delivered through NATS, I used a lease to track the active worker and a journal to record applied steps. On redelivery, worker ownership and the journal determined what remained to be done.',
         ),
       },
       {
         title: copy(
-          '모델 호출과 도구 실행을 같은 요청에서 추적',
-          'Following one request across model and tool calls',
+          '마지막 이벤트를 놓쳐도 완료 상태 확인하기',
+          'Recovering when the last event never arrives',
         ),
         text: copy(
-          'FastAPI와 Pydantic AI에 OpenTelemetry를 적용해 상위 요청부터 모델 호출과 도구 실행까지 추적할 수 있도록 했습니다.',
-          'I instrumented FastAPI and Pydantic AI with OpenTelemetry and propagated request context through model and tool calls.',
+          '저장한 작업 상태와 전달할 이벤트를 아웃박스에 연결했습니다. 웹 콘솔은 SSE 연결이 끊겨도 서버에서 최종 상태를 다시 조회할 수 있습니다. 화면과 BFF, 지식 서비스의 OpenAPI 명세를 대조해 상태 값도 맞췄습니다.',
+          'I linked persisted job state to pending events through an outbox. The console can recheck the final status after losing its SSE connection. I aligned the status values in the UI, backend and knowledge service against their OpenAPI contracts.',
+        ),
+      },
+      {
+        title: copy(
+          '느린 응답을 모델 호출과 도구 실행으로 나눠 보기',
+          'Locating latency across model and tool calls',
+        ),
+        text: copy(
+          'FastAPI·httpx·Pydantic AI를 OpenTelemetry로 계측하고 요청과 세션 정보를 하위 스팬에 연결했습니다. OTLP Collector로 수집한 로그·트레이스·메트릭을 ClickHouse에 저장해 HyperDX에서 첫 응답 지연과 전체 실행 시간을 구분해 볼 수 있게 했습니다.',
+          'I instrumented FastAPI, httpx and Pydantic AI with OpenTelemetry and attached request and session context to child spans. Logs, traces and metrics flowed through an OTLP Collector into ClickHouse. In HyperDX I could distinguish time to first chunk from total runtime.',
         ),
       },
     ],
+    resultTitle: copy('검증과 PoC 인계', 'Testing and handoff'),
     result: copy(
-      '사용자가 중단된 작업을 재개하고 결과를 확인하는 기능을 구현했습니다. 팀의 목표지향 업무 에이전트 PoC 개발과 인계에 참여했습니다.',
-      'Users could resume work and inspect results. I contributed to development and handoff of a goal-oriented agent proof of concept.',
+      '권한과 세션, DBOS 재개 동작을 회귀 테스트하고 목표지향 업무 에이전트 PoC 개발과 인계에 참여했습니다. 관련 프로젝트에서는 메일 검색과 요약, 문서 처리 상태와 근거 조회를 웹 콘솔에 연결했습니다.',
+      'I ran regression tests for permissions, sessions and DBOS resumption and helped deliver and hand off the goal-oriented agent proof of concept. Related integrations brought email search, summaries, document status and evidence into the console.',
     ),
   },
 ]

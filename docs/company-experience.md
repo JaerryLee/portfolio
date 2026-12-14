@@ -24,6 +24,8 @@ LLM 분류 제안 검증, inbox·손상 큐의 보존과 복구, 원문·사본 
 
 React·TypeScript 웹과 FastAPI·PostgreSQL API에서 검토 단계, 근거 확인, 초안·승인 이력, 로그인과 HTTP·SSE 연동을 구현했다. PostgreSQL 행 잠금과 입력 버전 검사로 오래된 결과가 새로운 상태를 덮어쓰지 않도록 했다. 판단 Agent는 팀의 별도 담당 범위다.
 
+팀은 사내 VAETKI LLM을 vLLM으로 서빙하고 LiteLLM으로 요청을 라우팅했다. 웹·API에서는 페이지 번역을 별도로 저장해 원문과 판정 입력을 보존했다. 사용자 편집은 실행 버전, 에이전트 판정은 입력 버전을 대조한다.
+
 2026-10-22 기준 R0 웹·API 구현과 고정 Agent 응답 기반 회귀 검증을 확인했다. 당시 실제 Agent 통합과 사용자 수동 인수 검증은 진행 중이었으며 근무 종료 후 완료 여부, 판단 정확도와 상용 운영 상태는 확인하지 않았다.
 
 ## Agent Platform — Agent PoCs와 LLM Ops
@@ -32,8 +34,9 @@ React·TypeScript 웹과 FastAPI·PostgreSQL API에서 검토 단계, 근거 확
 
 - 에이전트 실행·승인과 DBOS 세션 관리, 사용자별 접근 범위 격리를 구현했다.
 - 웹 콘솔·BFF·지식 서비스와 메일 검색·요약 흐름을 연결했다.
+- 문서 처리 작업은 실행 주체와 lease, 반영 저널을 기준으로 재개하고 상태 outbox와 최종 조회를 연결했다. 문서 질의는 BFF에서 지식 서비스를 거쳐 KB Core로 이어진다.
 - PostgreSQL 기반 Agent 메모리·세션·이벤트 저장과 pgvector 임베딩 검색을 활용했다.
-- OpenTelemetry와 내장 LLM 계측을 통합해 요청 문맥, 로그·트레이스·메트릭의 수집 경로를 연결했다.
+- FastAPI·httpx·Pydantic AI에 OpenTelemetry를 연결해 요청과 세션 정보를 하위 스팬에 전파했다. OTLP Collector·ClickHouse·HyperDX로 로그·트레이스·메트릭 수집과 조회를 연결했다.
 
 공유 관측 인프라와 지식 추출 알고리즘 전체의 단독 개발, PoC의 공식 운영 전환이나 성능 개선 수치를 주장하지 않는다. Logfire·Opik은 사용 경험이 있는 도구이며 SDK 자체 개발을 의미하지 않는다.
 
@@ -44,6 +47,7 @@ React·TypeScript 웹과 FastAPI·PostgreSQL API에서 검토 단계, 근거 확
 - 생성·조회·리사이즈·편집 API와 Redis·Celery 비동기 작업, 결과 이벤트를 구현했다.
 - MongoDB 시안별 작업 잠금과 버전 조건 갱신으로 동시성 충돌을 제어했다.
 - 외부 크레딧 API의 사전 예약·확정·실패 취소를 연결했다.
+- 확정을 시작하기 전 실패에만 예약 취소를 시도했다. 확정 요청 이후의 응답 누락과 취소 실패는 거래 ID로 구분해 기록했다.
 - 후속 썸네일 갱신이 실패해도 저장된 시안을 보존하고 재시도 경로를 제공했다.
 - DEV·RC 배포 자동화를 구현했다. Live 배포는 별도 운영 담당 범위다.
 
@@ -53,10 +57,22 @@ React·TypeScript 웹과 FastAPI·PostgreSQL API에서 검토 단계, 근거 확
 
 회의 전사·검토·요약과 후속 업무 게시를 연결하는 로컬 우선 데스크톱 앱을 단독 개발했다.
 
-- Tauri·Svelte·Rust·SQLite 기반 앱과 회의 기록 관리를 구현했다.
-- 전사 근거와 회의 문맥을 연결한 요약, 게시 전 검토와 로컬 기록 보존을 구현했다.
-- MCP 프로젝트 접근 권한과 외부 AI 전송 경계를 구성했다.
-- 설치·자동 업데이트와 중단된 업데이트 복구 흐름을 구현했다.
+- Tauri 2·Svelte·Rust·SQLite 기반 앱에서 전사 원본과 교정본을 보존했다. 요약에서 근거 발언으로 돌아갈 수 있게 하고, 전사 버전이 바뀌면 기존 요약의 게시를 제한했다.
+- Confluence·Jira로 보내기 전 내용과 대상을 재확인했다. 회의별 원격 ID와 결과를 기록했다.
+- MCP 실행 시 프로젝트 권한과 외부 AI 전송 범위를 검사했다. 요청 ID와 입력으로 중복을 확인하고 작업 ID로 실제 전사 완료 여부를 조회했다.
+- Windows 11 x64 내부 배포용 Velopack 패키징과 CI를 구성했다. 업데이트 메타데이터의 Ed25519 서명과 패키지 해시를 검사하고 작업 중 재시작을 제한했다. 중단된 업데이트의 복구 절차를 구현했다.
+
+### 음성 처리와 요약 모델
+
+전사 API와 실험용 로컬 엔진을 연결했다. 전사와 요약의 실행 방식은 독립적으로 선택한다. 로컬 모델은 버전과 파일 크기, SHA-256을 고정했다.
+
+| 용도 | 확인한 구성 |
+| --- | --- |
+| GPU 전사·화자 분리 | MOSS Transcribe Diarize 0.9B, Python/CUDA 격리 실행 팩 |
+| 네이티브 전사·화자 분석 실험 | Whisper Large v3·NeMo, Rust·CTranslate2·Candle |
+| CPU 화자 분석·정렬 | pyannote Segmentation 3, CAM++, Whisper Small |
+| 기본 요약 | OpenAI·Claude 호환 외부 API. 특정 모델 버전은 확인되지 않았다. |
+| 로컬 요약 선택 기능 | Labs의 Qwen3 4B Q4_K_M, llama.cpp |
 
 실험실 기능을 일반 제공 기능으로 확대하지 않는다. 업데이트 metadata 서명과 설치 프로그램의 코드 서명은 구분한다. 팀 사용 인원이나 절감 시간은 추정하지 않는다.
 

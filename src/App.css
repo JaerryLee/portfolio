@@ -68,15 +68,23 @@ footer a { color:var(--muted) }
 .lead { font-size:21px; line-height:1.6; letter-spacing:-.025em; font-weight:560; margin-top:26px }
 .reading section { margin-top:34px; padding-top:34px; border-top:1px solid var(--line) }
 .reading h2 { margin-bottom:13px; font-size:24px }
+.case-facts { margin:14px 0 0; font-size:16px; line-height:1.7; border-top:1px solid #bfcde3 }
+.case-facts > div { display:grid; grid-template-columns:24% minmax(0,1fr); gap:16px; padding:16px 0; break-inside:avoid }
+.case-facts > div+div { border-top:1px solid var(--line) }
+.case-facts > div:last-child { padding-bottom:0 }
+.case-facts dt { color:var(--blue); font-weight:640; text-wrap:balance }
+.case-facts dd { margin:0; text-wrap:pretty }
+.case-facts strong { display:block; margin:2px 0 5px; font-weight:650; color:var(--ink); letter-spacing:-.015em; line-height:1.45 }
+.case .resources { margin-top:10px }
 .decision { margin-top:28px }
 .decision h3 { display:flex; align-items:baseline; gap:11px; margin-bottom:9px; font-size:19px }
-.decision span { font-size:15px; color:var(--blue); letter-spacing:0 }
+.decision span { font-size:15px; color:var(--blue); letter-spacing:0; flex:none; white-space:nowrap; font-variant-numeric:tabular-nums }
 .decision p { padding-left:30px }
 .flow { display:flex; background:var(--pale); list-style:none; padding:24px 0; border-radius:12px; color:#1649cd; margin-top:26px }
 .flow li { flex:1; font-size:16px; font-weight:640; text-align:center; position:relative; padding:0 12px; align-content:center; line-height:1.4 }
 .flow svg { position:absolute; right:0; top:50%; transform:translate(50%,-50%); color:#7196e6 }
 figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--muted) }
-.case .tech { margin-top:18px; font-size:16px }
+.case .tech { margin-top:18px; font-size:16px; text-wrap:balance }
 .resources { gap:20px; flex-wrap:wrap }
 .resources a, .next a:last-child { color:var(--blue); font-weight:630 }
 .resources svg { width:15px; height:15px }
@@ -188,8 +196,14 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
   .scope { font-size:15px }
   .decision h3 { font-size:18px; gap:8px; line-height:1.5 }
   .decision p { padding-left:0 }
-  .flow { flex-direction:column; gap:30px }
-  .flow svg { top:auto; bottom:-25px; right:50%; transform:translateX(50%) rotate(90deg) }
+  .case-facts > div { display:block; padding:14px 0 }
+  .case-facts dt { font-size:15px; margin-bottom:4px }
+  .case-facts dd { font-size:15.5px }
+  .flow { flex-direction:column; gap:23px; padding:18px 16px }
+  .flow li { font-size:15px; text-align:left; padding:0 }
+  .flow li span { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.12fr); gap:10px; align-items:center }
+  .flow li small { margin-top:0; font-size:13px; text-align:right }
+  .flow svg { top:auto; bottom:-19px; left:0; width:15px; height:15px; transform:rotate(90deg) }
   .next a { font-size:14px; gap:4px }
   .campus .campus-item { display:block }
   .campus-item > a:first-child { display:none }
