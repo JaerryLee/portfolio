@@ -96,33 +96,3 @@ export const campus = [
     material: 'seminar.png',
   },
 ]
-
-export const introduction = [
-  {
-    title: copy(
-      '완성된 배너를 다시 만들 필요가 있을까요?',
-      'Should a finished banner need to be generated again?',
-    ),
-    body: copy(
-      'NC AI에서 배너 생성 백엔드를 개발하며 마주한 문제입니다. AI가 이미지를 완성하고 저장까지 마친 뒤에도 썸네일 생성이 실패할 수 있습니다. 이때 전체 작업을 실패로 기록하면 사용자는 이미 얻은 결과를 놓칠 수 있습니다. 저는 원본 시안의 저장과 썸네일 처리를 분리해, 시안은 그대로 두고 필요한 단계만 다시 실행할 수 있게 했습니다.',
-      'While building the banner backend at NC AI, I had to account for thumbnail generation failing after a finished image was saved. Marking the entire job as failed could hide work the user already had. I separated those two steps so the saved design survived and the remaining work could be retried.',
-    ),
-  },
-  {
-    title: copy(
-      '답변을 읽는 사람의 다음 행동을 생각합니다',
-      'I think about what the reader will do next',
-    ),
-    body: copy(
-      'Dainos Wiki에서는 답변을 읽은 사람이 출처를 열어보는 순간에 집중했습니다. 검색한 뒤 파일이 바뀌면 링크가 가리키는 문장도 달라질 수 있습니다. 그래서 인용한 문장을 원문과 다시 대조하고, 확인할 수 없는 링크는 걸러내도록 구현했습니다. 사용자가 결과를 직접 확인할 수 있어야 다음 판단을 내릴 수 있다고 생각합니다.',
-      'On Dainos Wiki, I focused on the moment a reader opens a citation. A document can change after retrieval. I checked quotes against the original and removed unverifiable links so readers could inspect the evidence before deciding what to do next.',
-    ),
-  },
-  {
-    title: copy('다른 사람이 이어서 작업할 수 있도록', 'Making work easier to pick up'),
-    body: copy(
-      '에이전트 개발에 참여하면서 하나의 요청이 여러 서비스와 모델 호출을 거쳐 가는 과정을 추적했습니다. OpenTelemetry로 실행 기록을 연결해 어느 단계에서 작업이 멈췄는지 확인할 수 있게 했습니다. 앞으로도 사용자는 안심하고 작업을 이어 가고, 동료는 문제의 원인을 따라갈 수 있는 백엔드를 만들고 싶습니다.',
-      'On our agent team I used OpenTelemetry to connect a request across services and model calls, making it possible to see where it stopped. I want to build backends that let users continue their work and help teammates understand why a job failed.',
-    ),
-  },
-]

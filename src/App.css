@@ -89,6 +89,10 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
 .resources a, .next a:last-child { color:var(--blue); font-weight:630 }
 .resources svg { width:15px; height:15px }
 .next { margin-top:36px; padding:20px 0; border-top:1px solid var(--line); border-bottom:0 }
+.about-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap }
+.about-heading a { display:inline-flex; align-items:center; gap:8px; min-height:46px; font-size:15px; font-weight:620; padding:0 16px; background:var(--blue); color:white; border-radius:10px }
+.about-heading a:hover { background:#1244c8 }
+.about .resources { margin-top:5px }
 .about .downloads { margin-top:44px }
 .campus { max-width:890px }
 .campus .campus-item { display:grid; grid-template-columns:22% 1fr; align-items:center; gap:32px; margin-top:20px; padding-top:23px; font-size:16px; line-height:1.6 }
@@ -194,6 +198,9 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
   .eyebrow { margin:22px 0 6px }
   .lead { font-size:18px; margin-top:17px }
   .scope { font-size:15px }
+  .about-heading .scope { font-size:14px; margin-top:4px }
+  .about-heading a { min-height:44px; font-size:14px; gap:5px; padding:0 12px }
+  .about-heading svg { width:17px; height:17px }
   .decision h3 { font-size:18px; gap:8px; line-height:1.5 }
   .decision p { padding-left:0 }
   .case-facts > div { display:block; padding:14px 0 }
@@ -230,7 +237,7 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
   .downloads a { font-size:14px }
 }
 @media print {
-  #top, .downloads, .social, .next, .back, footer.wrap { display:none }
+  #top, .downloads, .about-heading a, .social, .next, .back, footer.wrap { display:none }
   .wrap { width:100% }
   .hero { display:block; padding:0 0 20px }
   .card, .campus-item, .row, .decision { break-inside:avoid }

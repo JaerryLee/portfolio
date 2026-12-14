@@ -1,4 +1,5 @@
-"""Build the two public Korean downloads with the same Pretendard faces as the site."""
+"""Build the public Korean downloads with the same Pretendard faces as the site."""
+import json
 from io import BytesIO
 from pathlib import Path
 
@@ -43,7 +44,7 @@ def label(x, y, value, size=11, color=TEXT, bold=False, right=False, link=None):
     weight = "Bold" if bold else "Regular"
     width = pdfmetrics.stringWidth(value, weight, size)
     start = x - width if right else x
-    assert start >= L - 1 and start + width <= R + 1, (value, start + width)
+    assert 0 < y < H and start >= L - 1 and start + width <= R + 1, (value, start + width)
     doc.setFont(weight, size)
     doc.setFillColor(HexColor(color))
     doc.drawString(start, H-y, value)
@@ -61,6 +62,10 @@ def paragraph(y, value, x=L, end=R, size=11.2, leading=17, limit=2):
         else:
             lines[-1] = line
     assert len(lines) <= limit, lines
+    if len(lines) > 1 and len(lines[-1]) < 9:
+        before, _, word = lines[-2].rpartition(" ")
+        if before and pdfmetrics.stringWidth(word+" "+lines[-1], "Regular", size) <= end-x:
+            lines[-2], lines[-1] = before, word+" "+lines[-1]
     for i, line in enumerate(lines):
         label(x, y+leading*i, line, size)
 
@@ -88,8 +93,10 @@ def heading(y, title):
 
 def entry(y, title, note, date):
     end = label(L, y, title, 13, INK, True)
-    label(end+12, y, note, 10.7, MUTED)
-    label(R, y, date, 10.2, MUTED, right=True)
+    note_end = label(end+12, y, note, 10.7, MUTED)
+    if date:
+        assert note_end + 6 < R - pdfmetrics.stringWidth(date, "Regular", 10.2)
+        label(R, y, date, 10.2, MUTED, right=True)
 
 
 def point(y, text):
@@ -98,48 +105,108 @@ def point(y, text):
     paragraph(y, text, L+13, size=11, limit=1)
 
 
+PROJECTS = {
+    "agp-wiki": "Dainos Wiki",
+    "vaetki": "VAETKI Commerce",
+    "agp-note": "AGP Note",
+    "dainos-finder": "Dainos Finder",
+    "dainos": "Agent Platform",
+}
+
+
+def identity():
+    label(L, 102, "이정재", 34, INK, True)
+    label(L+106, 101, "AI / Backend Engineer", 17, INK, True)
+
+
 doc = document("resume", "이력서")
 frame("AI / BACKEND ENGINEER     •     RESUME", 1, 1)
-label(L, 102, "이정재", 34, INK, True)
-label(L+106, 101, "AI / Backend Engineer", 17, INK, True)
+identity()
 label(L, 131, MAIL, 11, BLUE, link="mailto:"+MAIL)
 label(L+153, 131, "GitHub", 11, BLUE, True, link="https://github.com/JaerryLee")
 label(L+213, 131, "LinkedIn", 11, BLUE, True, link="https://www.linkedin.com/in/jerrylee1516/")
 label(L+280, 131, "기술 블로그", 11, BLUE, True, link=BLOG)
 label(L+359, 131, "웹 포트폴리오", 11, BLUE, True, link=WEB)
-paragraph(164, "Python으로 AI 서비스의 백엔드와 에이전트 실행 기능을 개발했습니다. 작업이 도중에 멈춰도 사용자가 이미 얻은 결과를 보존하고, AI가 제시한 근거를 원문에서 확인할 수 있도록 구현했습니다.", size=12, leading=19)
-heading(223, "경력")
-entry(260, "NC AI", "AI Platform Engineer   ·   Agent Platform Team   ·   계약직", "2026.02 - 2026.11")
-point(285, "Dainos Wiki의 문서 수집 복구와 원문·인용 검증을 구현하고 Linux와 Windows에서 회귀 테스트를 진행했습니다.")
-point(307, "VAETKI Commerce의 배너 생성·편집 API를 개발하고 Celery로 AI 작업을 비동기 처리했습니다.")
-point(329, "시안별 잠금과 버전 검사로 동시 편집을 제어하고, 크레딧 처리와 이미지 저장 상태를 구분했습니다.")
-point(351, "에이전트 PoC에서 세션 복구와 사용자 승인 기능을 개발하고 OpenTelemetry로 실행 경로를 추적했습니다.")
-point(373, "Dainos Finder의 계약 검토 웹과 API를 개발해 초안과 승인 당시 문안을 따로 보존했습니다.")
-entry(413, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
-point(438, "모의 프로젝트에서 Terraform으로 인프라 구성을 자동화하고 AWS DMS와 RDS로 데이터 이전을 실습했습니다.")
-point(460, "데이터 복제 전후의 정합성과 모니터링 구성을 검증했습니다.")
-heading(504, "주요 기술")
-for i, (name, items) in enumerate([
-    ("백엔드", "Python, FastAPI, TypeScript, Celery, Redis, WebSocket"),
-    ("데이터 · AI", "PostgreSQL, MongoDB, SQLite, Pydantic AI, MCP"),
-    ("인프라 · 관측", "Docker, Kubernetes, Helm, Argo CD, OpenTelemetry"),
+label(R, 131, "자기소개서", 11, BLUE, True, True, link=WEB+"#about")
+paragraph(164, "NC AI에서 문서 검색과 이미지 생성 서비스의 백엔드를 개발했습니다. AI가 인용한 문장을 원문과 대조하고, 작업이 중단돼도 사용자가 완성한 결과를 보존하는 기능을 구현했습니다.", size=12, leading=19)
+heading(220, "경력")
+entry(255, "NC AI", "AI Platform Engineer   ·   Agent Platform Team   ·   계약직", "2026.02 - 2026.11")
+for i, (slug, summary) in enumerate([
+    ("agp-wiki", "손상된 수집 큐를 복구하고 원문·사본의 SHA-256과 인용 문장, 날짜를 검증했습니다."),
+    ("vaetki", "배너 생성·편집 API를 개발하고 MongoDB 잠금과 버전 검사로 동시 편집을 제어했습니다."),
+    ("agp-note", "Tauri와 Rust로 전사·요약과 Jira 게시까지 지원하는 회의록 앱을 단독 개발했습니다."),
+    ("dainos-finder", "계약 검토 웹·API를 개발하고 행 잠금과 버전 검사로 오래된 판정을 차단했습니다."),
+    ("dainos", "DBOS로 승인과 재개를 구현하고 OpenTelemetry로 모델·도구 호출을 추적했습니다."),
 ]):
-    label(L, 540 + 23*i, name, 11.2, INK, True)
-    label(L+100, 540 + 23*i, items, 11.2)
-heading(628, "학력 · 활동 · 자격")
-entry(664, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
-entry(692, "GDGoC 고려대학교", "Backend & AI 운영진", "2022 하반기 - 2025.08")
-point(715, "클라우드·AI 세미나 기획, 음성 코칭 서비스 Rendi 백엔드 개발 및 NE:XT CONTEST 팀 금상 수상")
+    y = 281 + i*28
+    label(L, y, PROJECTS[slug], 11, INK, True, link=WEB+"#project/"+slug)
+    paragraph(y, summary, L+112, size=11, limit=1)
+    if i < 4:
+        rule(y+10, "#e9eef6")
+entry(439, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
+point(464, "모의 프로젝트에서 Terraform으로 인프라 구성을 자동화하고 AWS DMS와 RDS로 데이터 이전을 실습했습니다.")
+point(485, "데이터 복제 전후의 정합성과 모니터링 구성을 검증했습니다.")
+heading(521, "주요 기술")
+for i, (name, items) in enumerate([
+    ("백엔드", "Python, FastAPI, TypeScript, Rust, Celery, Redis, WebSocket"),
+    ("데이터 · AI", "PostgreSQL, pgvector, MongoDB, SQLite FTS5, Pydantic AI, MCP"),
+    ("인프라 · 관측", "Docker, Kubernetes, Jenkins, Helm, Argo CD, OpenTelemetry"),
+]):
+    label(L, 554 + 21*i, name, 11.2, INK, True)
+    label(L+100, 554 + 21*i, items, 11.2)
+heading(632, "학력 · 활동 · 자격")
+entry(665, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
+entry(693, "GDGoC 고려대학교", "Backend & AI 운영진", "2022 하반기 - 2025.08")
+point(716, "클라우드·AI 세미나 기획, 음성 코칭 서비스 Rendi 백엔드 개발 및 NE:XT CONTEST 팀 금상 수상")
 entry(752, "AWS Certified AI Practitioner", "Amazon Web Services", "2026.09 취득")
 doc.showPage()
 doc.save()
 
 
-def case(page, title, role, tagline, question, flow, decisions, result, tech, slug, post=None):
-    frame("AI / BACKEND ENGINEER     •     PORTFOLIO", page, 3)
-    label(L, 88, f"이정재     /     NC AI     /     {role}", 10.8, BLUE, True)
-    label(L, 134, title, 32, INK, True)
+# Keep the public personal statement identical to the Korean web version.
+intro = json.loads((ROOT / "src" / "introduction.json").read_text(encoding="utf-8"))
+doc = document("introduction", "자기소개서")
+frame("AI / BACKEND ENGINEER     •     자기소개서", 1, 1)
+identity()
+paragraph(148, intro["lead"]["ko"], size=13.5, limit=1)
+assert len(intro["sections"]) == 3
+for i, section in enumerate(intro["sections"]):
+    y = 203 + i*186
+    slug = section["project"]
+    label(L, y, section["title"]["ko"], 15, INK, True)
+    label(R, y, PROJECTS[slug]+"  ↗", 10.5, BLUE, True, True, WEB+"#project/"+slug)
+    rule(y+12)
+    paragraph(y+39, section["body"]["ko"], size=12, leading=20.5, limit=6)
+label(L, 754, "이력서 PDF  ↗", 11, BLUE, True, link=WEB+"downloads/resume.pdf")
+label(L+105, 754, "포트폴리오 PDF  ↗", 11, BLUE, True, link=WEB+"downloads/portfolio.pdf")
+label(R, 754, "기술 블로그  ↗", 11, BLUE, True, True, BLOG)
+doc.showPage()
+doc.save()
+
+
+def portfolio_page(page, role, title, tagline):
+    frame("AI / BACKEND ENGINEER     •     PORTFOLIO", page, 4)
+    doc.bookmarkPage("page"+str(page))
+    doc.addOutlineEntry(title, "page"+str(page))
+    label(L, 88, f"이정재     /     {role}", 10.8, BLUE, True)
+    label(L, 134, title, 31, INK, True)
     label(L, 168, tagline, 16, INK, True)
+
+
+def case_links(slug, post=None):
+    label(L, 755, "웹에서 프로젝트 보기  ↗", 11, BLUE, True, link=WEB+"#project/"+slug)
+    if post:
+        label(L+155, 755, "설계 기록 읽기  ↗", 11, BLUE, True, link=BLOG+"posts/"+post+"/")
+
+
+def decision(i, y, title, body):
+    label(L, y, f"{i:02d}", 11.5, BLUE, True)
+    label(L+27, y, title, 13, INK, True)
+    paragraph(y+22, body, L+27, size=11.3, leading=17.5)
+
+
+def case(page, slug, role, tagline, question, flow, decisions, result, tech, post=None):
+    portfolio_page(page, "NC AI     /     "+role, PROJECTS[slug], tagline)
     paragraph(198, question, size=11.7, leading=18, limit=3)
     doc.setFillColor(HexColor("#edf3ff"))
     doc.roundRect(L, H-322, R-L, 70, 8, fill=1, stroke=0)
@@ -147,69 +214,104 @@ def case(page, title, role, tagline, question, flow, decisions, result, tech, sl
     for i, (item, note) in enumerate(flow):
         x = L+13+step*i
         label(x, 281, item, 11.7, BLUE, True)
-        label(x, 301, note, 9.8, MUTED)
+        end = label(x, 301, note, 9.8, MUTED)
         if i != 3:
+            assert end < x+step-23
             label(x+step-24, 292, "→", 13, BLUE, True)
     heading(359, "담당한 기능과 설계 판단")
     for i, (name, body) in enumerate(decisions):
-        y = 396 + i*79
-        label(L, y, f"0{i+1}", 11.5, BLUE, True)
-        label(L+27, y, name, 13, INK, True)
-        paragraph(y+22, body, L+27, size=11.3, leading=17.5)
-    heading(635, "구현 결과")
+        decision(i+1, 396+i*79, name, body)
+    heading(635, "구현 결과와 검증 범위" if page == 1 else "시안 복구와 배포 자동화")
     paragraph(670, result, size=11.3, leading=18)
     label(L, 724, tech, 10.8, MUTED, True)
-    label(L, 755, "웹에서 프로젝트 보기  ↗", 11, BLUE, True, link=WEB+"#project/"+slug)
-    if post:
-        label(L+155, 755, "설계 기록 읽기  ↗", 11, BLUE, True, link=BLOG+"posts/"+post+"/")
+    case_links(slug, post)
     doc.showPage()
 
 
 doc = document("portfolio", "AI / Backend Engineer 포트폴리오")
-case(1, "Dainos Wiki", "문서 수집·복구와 근거 검증   ·   팀 개발   ·   2026",
-     "AI가 인용한 문장을 원문에서 다시 확인할 수 있게",
-     "PC에 흩어진 문서를 주제별로 정리하고 출처와 함께 답변하는 도구입니다. 문서를 수집하다 중단되거나 검색 이후 원본 파일이 바뀌면, 처음 찾은 문장이 실제 파일에도 남아 있는지 확인해야 합니다.",
-     [("문서 수집", "원문과 경로 보존"), ("분류와 복구", "진행 상태 확인"), ("검색", "FTS5 · BM25"), ("인용 검증", "파일과 문장 대조")],
+case(1, "agp-wiki", "문서 수집·복구와 근거 검증   ·   팀 개발   ·   2026",
+     "검색 이후 원문이 바뀌어도 인용을 믿을 수 있을까?",
+     "Claude와 Codex의 답변을 로컬 문서에서 확인하는 도구입니다. 팀은 원문을 내용 기반 저장소(CAS)에, 변경 이력을 저널에 보관해 SQLite 검색 인덱스를 다시 만들 수 있게 했습니다.",
+     [("원문 보존", "CAS · Journal"), ("후보 검색", "FTS5 · BM25"), ("원문 읽기", "Claude · Codex"), ("인용 검증", "SHA-256 · 문자열")],
      [
-         ("중단된 수집 작업을 이어서 처리하기", "문서 분류에 대한 LLM의 제안을 검사하고 수집 진행 상태를 기록했습니다. 작업 큐가 손상됐을 때 기존 문서와 큐를 보존한 뒤 수집을 재개하도록 복구 절차를 구현했습니다."),
-         ("검색한 시점과 인용한 시점의 원문 대조하기", "팀의 SQLite 검색 결과에서 해당 문서의 원문과 사본을 SHA-256으로 대조하고 인용 문자열을 확인했습니다. 파일이 바뀌거나 읽히지 않으면 확인할 수 없는 링크를 제외했습니다."),
-         ("서로 다른 운영체제에서 같은 동작 확인하기", "Windows에서 파일을 교체하거나 경로를 처리할 때 생기는 예외를 보완했습니다. Linux와 Windows에서 회귀 테스트를 수행하고 로그에는 원문 본문을 남기지 않도록 했습니다."),
+         ("손상된 작업 큐에서도 수집을 이어 가기", "LLM이 제안한 문서 분류를 검사하고 수집 진행 상태를 기록했습니다. 작업 큐가 손상되면 기존 큐와 이미 수집한 자료를 보존하고 진행 기록을 바탕으로 남은 작업을 재개하도록 했습니다."),
+         ("원문과 사본, 실제로 인용한 문장을 차례로 확인하기", "호스트가 검색한 구간을 인용하면 원문과 사본의 SHA-256을 비교하고 문장과 날짜·시간을 대조했습니다. 파일이 바뀌거나 읽히지 않을 때는 해당 링크만 제외하고 다른 인용은 유지했습니다."),
+         ("본문을 기록하지 않고 파일 오류 추적하기", "작업 상태와 민감한 값을 가린 메타데이터만 로그에 남겼습니다. Windows의 폴더 연결 지점과 파일 교체 과정에서 발생하는 예외를 보완하고 Linux와 Windows에서 회귀 테스트를 수행했습니다."),
      ],
-     "수집이 끊겨도 기존 자료를 지키며 작업을 이어 갈 수 있고, 사용자는 검증된 인용 링크를 따라 출처를 확인할 수 있습니다. 검증 범위는 파일과 인용문의 일치 여부입니다.",
-     "Python   /   SQLite FTS5   /   BM25   /   SHA-256   /   Claude · Codex", "agp-wiki")
-case(2, "VAETKI Commerce", "배너 기능 백엔드   ·   팀 개발   ·   2026.02 - 2026.05",
-     "배너 편집이 끝난 뒤 썸네일 생성만 실패하면 어떻게 할까?",
-     "상품 이미지와 대화형 요청으로 배너를 만들고 편집하는 기능을 개발했습니다. 생성 시간이 긴 작업이라 여러 요청의 완료 순서가 달라질 수 있고, 이미지를 저장한 뒤에도 후속 단계에서 오류가 날 수 있었습니다.",
-     [("요청 접수", "FastAPI · 작업 ID"), ("비동기 실행", "Redis · Celery"), ("시안 저장", "MongoDB 버전 확인"), ("결과 알림", "Socket.IO")],
+     "원문과 인용문의 일치 여부를 검증했습니다. 답변의 의미적 정확성은 별도 평가가 필요합니다. 2026년 10월 코어 개발을 마쳤으며 일부 운영체제와 GUI의 수동 검증은 남아 있었습니다.",
+     "Python   /   SQLite FTS5   /   BM25   /   SHA-256   /   Claude · Codex")
+case(2, "vaetki", "배너 기능 백엔드   ·   팀 개발   ·   2026.02 - 2026.05",
+     "시안은 저장됐는데 썸네일 생성만 실패한다면?",
+     "상품 이미지와 대화형 요청으로 배너를 생성·편집하는 기능을 개발했습니다. 완성된 시안이 있어도 후처리가 실패할 수 있어 이미지 저장, 크레딧 확정, 썸네일 생성과 알림의 진행 상태를 나눠 관리했습니다.",
+     [("요청 접수", "FastAPI · 작업 ID"), ("AI 생성·편집", "Redis · Celery"), ("시안 저장", "MongoDB 버전 확인"), ("결과 알림", "Pub/Sub · Socket.IO")],
      [
-         ("요청과 이미지 생성 분리하기", "FastAPI에서 요청을 받고 Celery 워커에서 AI 호출과 결과 처리를 수행했습니다. 작업 ID로 진행 상태를 추적하고 Socket.IO로 화면에 결과를 전달했습니다."),
-         ("늦게 도착한 결과가 새 시안을 덮어쓰지 않도록 제어하기", "시안별로 작업 잠금을 적용하고 MongoDB에서 버전이 일치할 때만 결과를 갱신했습니다. 새 이미지가 정상적으로 저장된 후에만 화면에서 참조하는 경로를 바꿨습니다."),
-         ("이미지 저장과 크레딧 처리의 실패 구분하기", "크레딧 예약 후 확정을 시작하기 전에 작업이 실패한 경우에만 취소를 시도했습니다. 확정 이후의 오류와 취소 실패는 따로 기록해 후속 확인이 가능하도록 했습니다."),
+         ("생성 요청부터 결과 알림까지 작업 ID로 추적하기", "FastAPI에서 생성·조회·리사이즈·편집 API를 구현하고 긴 AI 호출은 Celery 워커에 맡겼습니다. 작업 상태는 MongoDB에 저장하고 Redis Pub/Sub과 Socket.IO로 화면에 결과를 전달했습니다."),
+         ("잠금이 만료된 뒤 도착한 편집 결과 제어하기", "MongoDB에서 시안별로 만료 시각이 있는 잠금을 적용했습니다. 이전 워커가 늦게 끝나더라도 편집을 시작할 때 읽은 버전과 현재 버전이 일치해야 결과를 갱신하도록 했습니다."),
+         ("크레딧 확정 응답을 받지 못했을 때 중복 처리 피하기", "확정을 시작하기 전 실패에만 예약 취소를 요청했습니다. 확정 요청을 보낸 뒤 응답이 끊기면 이미 처리됐을 수 있어 자동 취소를 보류하고 거래 ID와 오류를 남겨 확인할 수 있게 했습니다."),
      ],
-     "썸네일 처리에 실패해도 저장을 마친 시안과 기존 이미지 경로를 보존했습니다. 실패 이력을 확인하고 필요한 후속 작업을 다시 실행할 수 있도록 구현했습니다.",
-     "Python   /   FastAPI   /   Celery   /   Redis   /   MongoDB   /   Socket.IO", "vaetki", "vaetki-banner-backend")
-frame("AI / BACKEND ENGINEER     •     PORTFOLIO", 3, 3)
+     "완성된 시안을 유지한 채 썸네일 갱신이나 알림 등 실패한 후속 단계만 다시 실행하도록 했습니다. Jenkins·Helm·Argo CD로 Dev/RC 배포를 자동화했습니다. 운영 배포는 별도 팀이 담당했습니다.",
+     "Python   /   FastAPI   /   Celery   /   Redis   /   MongoDB   /   Socket.IO", "vaetki-banner-backend")
+
+portfolio_page(3, "NC AI     /     사내 사이드 프로젝트   ·   단독 개발   ·   2026",
+               PROJECTS["agp-note"], "회의 녹음에서 검토 가능한 회의록과 후속 작업까지")
+paragraph(198, "Tauri 2와 Svelte로 검토 화면을 만들고 Rust에서 음성 처리를 담당했습니다. 회의와 작업 상태는 SQLite에 저장했습니다. 전사 API와 실험용 로컬 엔진을 연결하고 요약 방식은 따로 선택하도록 했습니다.", size=11.7, leading=18, limit=3)
+heading(265, "전사·화자 분석·요약 모델")
+for i, (path, model, detail) in enumerate([
+    ("GPU 전사·화자 분리", "MOSS Transcribe Diarize 0.9B", "Python/CUDA 실행 팩을 Rust 앱과 분리"),
+    ("네이티브 실험", "Whisper Large v3 · NeMo", "Rust에서 CTranslate2와 Candle을 사용한 전사·화자 분석"),
+    ("CPU 화자 분석", "pyannote Segmentation 3, CAM++, Whisper Small", "화자별 발언 구간 분석과 전사문 시간 정렬"),
+    ("기본 요약", "OpenAI·Claude API 호환 외부 LLM", "결정 사항과 후속 업무를 분리하고 발언에서 확인한 담당자와 기한만 기록"),
+    ("로컬 요약 · Labs", "Qwen3 4B Q4_K_M · llama.cpp", "사용자 PC에서 실행하는 선택형 양자화 모델"),
+]):
+    y = 296 + 39*i
+    label(L, y, path, 10.8, BLUE, True)
+    label(L+121, y, model, 11.5, INK, True)
+    label(L+121, y+15, detail, 10.4, TEXT)
+    if i < 4:
+        rule(y+24)
+heading(502, "교정본 보존과 게시 전 검토")
+decision(1, 538, "화자를 다시 분석해도 사용자가 고친 이름 보존하기",
+         "전사 원본과 교정본을 구분하고 요약에서 근거 발언으로 돌아갈 수 있게 했습니다. MCP로 전사문을 나눠 읽는 도중 버전이 바뀌면 다시 읽어 한 요약에 서로 다른 버전이 섞이지 않도록 했습니다.")
+decision(2, 605, "중단된 요청을 확인하고 검토한 내용만 게시하기",
+         "작업 ID로 실제 전사 완료 여부를 조회하고 같은 요청 ID에 다른 입력이 오면 충돌로 처리했습니다. 게시 직전 내용과 대상을 재확인한 뒤 Confluence 문서와 Jira 이슈의 원격 ID를 기록했습니다.")
+decision(3, 672, "Windows 설치와 업데이트 복구",
+         "Velopack과 CI로 Windows 11 x64 패키지를 만들었습니다. 업데이트 메타데이터의 Ed25519 서명과 패키지 해시를 확인하고, 전사 중에는 재시작을 미뤘습니다. 중단된 업데이트의 복구 절차도 구현했습니다.")
+case_links("agp-note", "agp-note-workflow")
+doc.showPage()
+
+frame("AI / BACKEND ENGINEER     •     PORTFOLIO", 4, 4)
+doc.bookmarkPage("page4")
+doc.addOutlineEntry("그 외 프로젝트와 대학 활동", "page4")
 label(L, 88, "이정재     /     AI · Backend Engineer", 10.8, BLUE, True)
-label(L, 133, "기타 프로젝트와 대학 활동", 28, INK, True)
-heading(178, "NC AI")
-for i, (name, role, body, slug) in enumerate([
-    ("Dainos Finder", "계약 검토 웹·API", "여러 계약 문서의 충돌을 확인하고 검토자가 문안을 승인하는 화면과 API를 개발했습니다. PostgreSQL 행 잠금과 입력 버전 검사로 오래된 판정 결과를 차단하고 승인 시점의 문안을 보존했습니다.", "dainos-finder"),
-    ("AGP Note", "사내 사이드 프로젝트 · 단독 개발", "회의 원문과 교정본을 로컬에 보관하는 데스크톱 앱을 Tauri와 Rust로 개발했습니다. 사용자가 요약의 근거를 확인한 뒤 회의록과 후속 업무를 Confluence와 Jira에 게시할 수 있도록 했습니다.", "agp-note"),
-    ("Agent Platform", "에이전트 PoC · 실행 관측", "실행 도중 사용자의 승인을 기다리는 에이전트가 세션을 복구하고 작업을 재개하도록 구현했습니다. OpenTelemetry로 같은 요청에서 발생한 모델 호출과 도구 실행을 연결해 추적했습니다.", "dainos"),
+label(L, 133, "그 외 프로젝트와 대학 활동", 28, INK, True)
+heading(177, "NC AI")
+for i, (slug, role, period, text, result) in enumerate([
+    ("dainos-finder", "계약 검토 웹·API   ·   팀 개발", "2026.10",
+     "React와 FastAPI로 계약 조항의 충돌 검토부터 승인·반려까지 구현했습니다. PostgreSQL 행 잠금 안에서 사람의 편집 버전과 AI의 판정 입력 버전을 각각 확인했습니다. 팀이 vLLM과 LiteLLM으로 제공한 VAETKI LLM을 연결하고 번역본을 원문과 별도로 저장했습니다.",
+     "합성 계약서와 고정 응답으로 회귀 테스트를 진행했습니다. 당시 실제 판정 에이전트 연동 검증은 진행 중이었습니다."),
+    ("dainos", "에이전트 PoC · 실행 관측   ·   팀 개발", "2026",
+     "Pydantic AI와 DBOS로 도구 실행 전 승인을 기다리고 같은 세션에서 재개하는 기능을 개발했습니다. pgvector 검색에는 사용자와 조직의 접근 범위를 적용했습니다. 문서 작업이 다시 도착하면 반영 이력을 확인하고, 웹 콘솔은 SSE 연결이 끊겨도 최종 상태를 조회할 수 있게 했습니다.",
+     "OpenTelemetry로 요청부터 모델과 도구 호출까지 추적하고 목표지향 업무 에이전트 PoC 개발과 인계에 참여했습니다."),
 ]):
-    y = 217+i*94
-    entry(y, name, role, "2026")
-    paragraph(y+24, body)
-    label(L, y+61, "프로젝트 보기  ↗", 10, BLUE, True, link=WEB+"#project/"+slug)
-heading(509, "GDGoC 고려대학교")
+    y = 214 + i*146
+    entry(y, PROJECTS[slug], role, period)
+    paragraph(y+23, text, size=11, leading=16.2, limit=3)
+    paragraph(y+80, result, size=10.8, leading=15.6)
+    label(L, y+117, "프로젝트 보기  ↗", 10.5, BLUE, True, link=WEB+"#project/"+slug)
+    if slug == "dainos":
+        label(L+110, y+117, "실행 관측 기록  ↗", 10.5, BLUE, True, link=BLOG+"posts/llm-ops-opentelemetry/")
+heading(515, "GDGoC 고려대학교")
 for i, (name, role, date, body) in enumerate([
-    ("NE:XT Rendi", "백엔드 개발 · NE:XT CONTEST 팀 금상", "2025.03 - 2025.05", "WebSocket으로 전달받은 음성을 텍스트로 변환하고 AI 코칭을 돌려주는 백엔드를 개발했습니다. Docker Compose로 백엔드와 AI 서버를 구성하고 GCP에 배포했습니다."),
-    ("호랑이사진관", "백엔드 · 프론트엔드", "2024.03 - 2024.09", "AI 프로필 생성 요청을 NestJS에서 받고 RabbitMQ로 이미지 작업을 전달했습니다. 사용자가 사진을 올리고 결과를 확인하는 화면 연동과 인증·배포에도 참여했습니다."),
-    ("GDG KU Website", "풀스택 개발 · 운영진", "", "회원 활동과 행사 일정을 관리하는 커뮤니티 웹사이트를 개발했습니다. 운영진으로 AWS·GCP 인프라 실습과 AI 세미나를 기획하고 진행했습니다."),
+    ("NE:XT Rendi", "백엔드 개발 · NE:XT CONTEST 팀 금상", "2025.03 - 2025.05",
+     "FastAPI에서 WebSocket 음성을 Azure Streaming STT로 전사하고 AI 서버의 코칭 결과를 같은 연결로 전달했습니다. Docker Compose로 백엔드와 AI 서버를 구성해 GCP에 배포했습니다."),
+    ("호랑이사진관", "백엔드 · 프론트엔드", "2024.03 - 2024.09",
+     "NestJS에서 RabbitMQ로 Stable Diffusion 이미지 생성 작업을 넘겼습니다. Firestore에 작업 상태를 기록하고 Cloud Storage에 결과를 저장했습니다. Next.js 연동과 인증, 배포에도 참여했습니다."),
+    ("GDG KU Website", "풀스택 개발 · 운영진", "",
+     "React와 FastAPI로 회원 활동과 일정을 연결하고 권한에 따라 운영 기능을 구분했습니다. 운영진으로 AWS·GCP와 Terraform을 활용한 클라우드 실습, AI Week 세션을 기획하고 운영했습니다."),
 ]):
-    y = 548+i*73
+    y = 549+i*72
     entry(y, name, role, date)
     paragraph(y+22, body)
-label(L, 758, "대학 프로젝트와 활동 보기  ↗", 11, BLUE, True, link=WEB+"#campus")
+label(L, 760, "대학 프로젝트와 활동 보기  ↗", 11, BLUE, True, link=WEB+"#campus")
 doc.showPage()
 doc.save()

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { featured, other, type Locale } from './projects'
-import { background, campus, introduction } from './profileContent'
+import { background, campus } from './profileContent'
+import introduction from './introduction.json'
 import { blogUrl } from './links'
 import { Icon } from './Icons'
 import ProjectCaseStudy from './ProjectCaseStudy'
@@ -39,7 +40,7 @@ function Downloads() {
         <Icon name="download" />
         {ko ? '포트폴리오 PDF' : 'Portfolio PDF'}
       </a>
-      {!ko && <small>Both PDFs are in Korean.</small>}
+      {!ko && <small>PDFs are in Korean.</small>}
     </div>
   )
 }
@@ -250,12 +251,31 @@ function About() {
         {ko ? '포트폴리오' : 'Portfolio'}
       </a>
       <p className="eyebrow">{ko ? '자기소개서' : 'About me'}</p>
-      <h1>{name}</h1>
-      <p className="scope">AI / Backend Engineer</p>
-      {introduction.map((part) => (
+      <div className="about-heading">
+        <div>
+          <h1>{name}</h1>
+          <p className="scope">AI / Backend Engineer</p>
+        </div>
+        <a
+          href={base + 'downloads/introduction.pdf'}
+          download="이정재_자기소개서.pdf"
+          aria-label={ko ? '자기소개서 PDF 다운로드' : 'Download personal statement in Korean'}
+        >
+          <Icon name="download" />
+          {ko ? '자기소개서 PDF' : 'Statement PDF (KO)'}
+        </a>
+      </div>
+      <p className="lead">{introduction.lead[locale]}</p>
+      {introduction.sections.map((part) => (
         <section key={part.title.en}>
           <h2>{part.title[locale]}</h2>
           <p>{part.body[locale]}</p>
+          <div className="resources">
+            <a href={'#project/' + part.project}>
+              {projects.find((project) => project.id === part.project)?.title}
+              {ko ? ' 상세 보기' : ' case study'} <Icon name="right" />
+            </a>
+          </div>
         </section>
       ))}
       <Downloads />
