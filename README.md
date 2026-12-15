@@ -53,12 +53,30 @@ pnpm build
 - `src/profileContent.ts`에는 경력·학력과 `#campus` 대학 활동을 정리했습니다. 예전 대학 프로젝트 주소도 한 페이지 안의 각 항목으로 연결됩니다.
 - `src/introduction.json`에서 한국어·영어 자기소개서와 연결할 프로젝트를 관리합니다. `#about`과 한국어 자기소개서 PDF는 같은 원고를 사용합니다.
 - `public/downloads/`의 한국어 PDF 세 개를 정적으로 배포합니다. 첫 화면에서 이력서와 포트폴리오를, 자기소개서 페이지에서는 세 문서를 모두 받을 수 있습니다. 원고 수정 시 PDF를 다시 생성한 뒤 각 쪽과 링크를 확인하고 PDF도 커밋합니다.
-- 빌드와 별개로 PDF를 다시 만들 때는 `pnpm install`로 웹 글꼴을 준비하고 Python 가상 환경에서 아래 명령을 실행합니다.
+
+### PDF 갱신
+
+이력서는 A4 한 장이고, 포트폴리오는 한국어 웹사이트의 각 화면을 원래 길이대로 담습니다. 홈에서 경력과 학력을 펼치고 프로젝트 카드와 메뉴를 문서 내부 링크로 변환합니다. 경로와 파일명은 그대로 유지합니다.
+
+`pnpm install`로 Pretendard를 설치하고 Python 가상 환경에서 필요한 문서만 생성합니다.
 
 ```sh
-python3 -m pip install reportlab fonttools brotli
-python3 scripts/build_pdfs.py
+python3 -m pip install reportlab fonttools
+python3 scripts/build_pdfs.py resume
+# 자기소개서 원고를 변경한 경우
+python3 scripts/build_pdfs.py introduction
 ```
+
+웹 버전 포트폴리오는 별도 명령으로 생성합니다. 먼저 현재 사이트를 실제 배포 경로로 빌드합니다. 렌더링은 로컬 `dist/`의 웹 글꼴, 이미지, 원고만 사용합니다.
+
+```sh
+python3 -m pip install playwright "pypdf>=6.0,<7"
+python3 -m playwright install chromium
+GITHUB_ACTIONS=true pnpm build
+python3 scripts/build_portfolio.py
+```
+
+설치된 Chrome을 사용하려면 Chromium 설치를 생략하고 `--channel chrome`을 지정합니다. `--output tmp/preview.pdf`로 기존 파일을 보존한 채 시안을 만들 수 있습니다. 공개 PDF를 교체한 뒤에는 다시 빌드하고 블로그 스냅샷도 동기화합니다.
 
 웹과 PDF에 사용하는 Pretendard의 라이선스는 `public/pretendard-license.txt`에 있습니다.
 
