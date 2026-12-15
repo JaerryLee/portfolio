@@ -452,22 +452,22 @@ export const other: Project[] = [
     title: 'Agent Platform',
     period: '2026',
     description: copy(
-      '에이전트 실행·승인과 요청 추적',
-      'Agent execution, approvals and request tracing',
+      '온톨로지 기반 지식베이스와 업무 에이전트 개발',
+      'An ontology-based knowledge base and AI agents for everyday work',
     ),
     lead: copy(
-      '메일과 문서에서 업무를 찾고 관련 근거를 확인하는 에이전트 PoC를 팀과 개발했습니다. 실행 API와 사용자 승인, 중단된 작업의 복구를 맡고 모델·도구 호출을 추적할 수 있게 했습니다.',
-      'I helped build an agent proof of concept for finding tasks and supporting evidence in email and documents. I worked on execution APIs, approval, recovery and tracing across model and tool calls.',
+      '메일과 문서에서 관련 업무를 찾고 판단의 근거가 된 원문을 확인하는 플랫폼을 팀과 개발했습니다. 지식베이스의 문서 수집·검색과 업무 에이전트 개발에 참여하고, 모델 호출과 도구 실행을 추적할 수 있게 했습니다.',
+      'I helped build a platform that connects tasks to the emails and documents behind them. I worked on document ingestion and search, developed AI agents, and traced model and tool calls across a request.',
     ),
     role: copy(
-      '팀 개발 · 에이전트 실행 기반과 지식 서비스 연동',
-      'Team project · Agent runtime and knowledge service integration',
+      '팀 개발 · 지식베이스 연동, 업무 에이전트 개발, 실행 추적',
+      'Team project · Knowledge base integration, agent development and tracing',
     ),
-    tech: ['Pydantic AI', 'DBOS', 'PostgreSQL', 'pgvector', 'OpenTelemetry'],
+    tech: ['ArcadeDB', 'LangGraph', 'LangChain', 'LiteLLM', 'OpenTelemetry', 'FastAPI', 'NATS', 'PostgreSQL'],
     notes: [
       {
         slug: 'dainos-agentic-platform',
-        label: copy('실행과 복구 설계', 'Execution and recovery (KO)'),
+        label: copy('지식베이스와 에이전트 설계', 'Knowledge base and agents (KO)'),
       },
       {
         slug: 'llm-ops-opentelemetry',
@@ -475,82 +475,76 @@ export const other: Project[] = [
       },
     ],
     challenge: copy(
-      '승인을 기다리다가 브라우저를 닫으면?',
-      'What if the browser closes during approval?',
+      '업무의 근거가 된 메일과 문서를 어떻게 찾을까?',
+      'Which emails and documents explain a task?',
     ),
     problem: copy(
-      '사용자가 도구 실행을 승인하기까지 시간이 걸리고, 그사이 화면과 서버의 연결이 끊길 수 있습니다. 서버에 승인 대기 상태와 실행 이력을 저장해 사용자가 돌아오면 같은 작업을 이어 갈 수 있도록 했습니다.',
-      'A tool may need approval long after the browser disconnects. I persisted the pending decision and execution history so the user could return and continue the same run.',
+      '예를 들어 일정이 바뀐 이유를 확인하려면 변경을 논의한 메일과 최종 일정을 담은 문서를 함께 살펴봐야 합니다. 업무와 관련 자료의 관계를 온톨로지로 정의한 지식베이스(KB)를 연동해, 사용자가 열람할 수 있는 원문을 답변과 함께 제공했습니다.',
+      'To understand a schedule change, someone might need both the email discussing the change and the document recording the final date. I integrated a knowledge base (KB) whose ontology relates tasks to source material. The console returns answers with sources the user has permission to read.',
     ),
-    flowTitle: copy('승인이 필요한 도구의 실행 흐름', 'Execution for tools requiring approval'),
+    flowTitle: copy('문서 질의와 출처 확인', 'From a question to its sources'),
     steps: [
-      step('실행 요청', 'Start run', 'FastAPI'),
-      step('승인 대기', 'Await approval', 'DBOS · PostgreSQL'),
-      step('도구 실행 재개', 'Resume tool', 'Pydantic AI'),
-      step('진행·결과 확인', 'Check outcome', 'SSE · 상태 조회', 'SSE · Status API'),
+      step('질문 접수', 'Receive query', 'FastAPI BFF'),
+      step('접근 권한 확인', 'Check access', 'KB Service'),
+      step('관련 자료 조회', 'Find sources', 'KB Core · ArcadeDB'),
+      step('답변·출처 표시', 'Show evidence', '웹 콘솔', 'Web console'),
     ],
     focus: {
-      title: copy('실행과 문서 검색을 나눈 구조', 'How execution and retrieval fit together'),
+      title: copy('지식베이스와 업무 에이전트의 역할', 'How retrieval, agents and tracing fit together'),
       rows: [
         {
-          title: copy('에이전트 실행', 'Agent runtime'),
+          title: copy('온톨로지 기반 KB', 'Knowledge base'),
+          model: copy('ArcadeDB · NATS', 'ArcadeDB · NATS'),
           text: copy(
-            '코어는 모델과 도구 호출을, 오케스트레이터는 세션과 실행 이벤트를 관리합니다. 저는 도구 실행 권한을 검사하고 승인 결과를 해당 세션의 재개 절차에 연결했습니다.',
-            'The core invokes models and tools. The orchestrator manages sessions and events. I checked tool permissions and connected approval decisions to resumption of the corresponding session.',
+            '지식베이스는 ArcadeDB에 업무와 메일·문서 사이의 관계를 저장합니다. 저는 NATS로 전달된 문서 수집 작업의 상태를 관리하고, 지식 서비스에서 권한을 확인한 뒤 KB Core에 질의하는 API를 구현했습니다.',
+            'The knowledge base stores relationships between tasks, emails and documents in ArcadeDB. I tracked ingestion jobs delivered through NATS and implemented the service API that checks access before querying KB Core.',
           ),
         },
         {
-          title: copy('메모리 검색', 'Memory search'),
+          title: copy('업무 에이전트', 'AI agents'),
+          model: copy('LangGraph · LangChain · LiteLLM', 'LangGraph · LangChain · LiteLLM'),
           text: copy(
-            'PostgreSQL에 세션과 이벤트, 에이전트 메모리를 저장했습니다. pgvector로 유사한 대화 기록을 검색할 때 사용자와 조직의 접근 범위를 검색 조건에 적용했습니다.',
-            'I stored sessions, events and memory in PostgreSQL. Similarity searches with pgvector were scoped to the current user and organization.',
+            'LangGraph와 LangChain을 활용해 메일 검색·요약 등 업무를 처리하는 에이전트를 개발했습니다. 모델 호출에는 팀에서 운영하는 LiteLLM을 사용하고, 도구를 실행하기 전에 사용자 권한과 승인 여부를 확인했습니다.',
+            'I used LangGraph and LangChain to build agents for tasks such as searching and summarizing email. Model calls went through the team’s LiteLLM gateway. I checked permissions and any required approvals before running tools.',
           ),
         },
         {
-          title: copy('문서 질의', 'Document queries'),
+          title: copy('실행 추적', 'Tracing'),
+          model: copy('OpenTelemetry · ClickHouse · HyperDX', 'OpenTelemetry · ClickHouse · HyperDX'),
           text: copy(
-            '웹 콘솔의 요청은 FastAPI BFF가 받아 지식 서비스로 보냅니다. 서비스에서 문서 접근 권한을 확인한 뒤 검색 코어(KB Core)에 질의하고 화면에 답변과 출처를 전달합니다.',
-            'A FastAPI backend for the web console forwards queries to the knowledge service. It checks document access before querying KB Core and returning the answer and sources to the UI.',
+            'OpenTelemetry로 API 요청과 세션 정보를 모델 호출과 도구 실행에 연결했습니다. OTLP Collector를 통해 수집한 로그와 트레이스를 ClickHouse에 저장하고 HyperDX에서 요청별로 조회할 수 있게 했습니다.',
+            'I used OpenTelemetry to carry request and session identifiers into model and tool spans. I connected the OTLP Collector to ClickHouse so logs and traces for the same request could be inspected together in HyperDX.',
           ),
         },
       ],
     },
     decisions: [
       {
-        title: copy(
-          '같은 문서 작업이 다시 도착했을 때 복구하기',
-          'Recovering a redelivered document job',
-        ),
+        title: copy('중복 수집을 막기 위해 처리 이력 확인하기', 'Checking prior work on redelivery'),
         text: copy(
-          'NATS로 전달되는 문서 처리 작업에 실행 권한의 유효 기간(lease)을 두고, 데이터를 반영한 단계를 저널에 기록했습니다. 작업이 다시 도착하면 실행 주체와 반영 이력을 확인해 처리할 단계를 결정했습니다.',
-          'For document processing jobs delivered through NATS, I used a lease to track the active worker and a journal to record applied steps. On redelivery, worker ownership and the journal determined what remained to be done.',
+          '문서 반영 직후에 연결이 끊기면 같은 작업이 다시 전달될 수 있습니다. 작업을 처리 중인 실행 주체와 이미 반영한 단계를 기록해, 재전달 시 남은 작업을 판단할 수 있게 했습니다.',
+          'If a connection drops after a document update, the same job can arrive again. I recorded worker ownership and a journal of applied steps so a worker could determine what remained to be done.',
         ),
       },
       {
-        title: copy(
-          '마지막 이벤트를 놓쳐도 완료 상태 확인하기',
-          'Recovering when the last event never arrives',
-        ),
+        title: copy('브라우저를 닫아도 승인한 작업 이어 가기', 'Resuming a run after approval'),
         text: copy(
-          '저장한 작업 상태와 전달할 이벤트를 아웃박스에 연결했습니다. 웹 콘솔은 SSE 연결이 끊겨도 서버에서 최종 상태를 다시 조회할 수 있습니다. 화면과 BFF, 지식 서비스의 OpenAPI 명세를 대조해 상태 값도 맞췄습니다.',
-          'I linked persisted job state to pending events through an outbox. The console can recheck the final status after losing its SSE connection. I aligned the status values in the UI, backend and knowledge service against their OpenAPI contracts.',
+          '도구 실행이 승인을 기다리는 동안 연결이 끊겨도 작업을 이어 갈 수 있도록 DBOS와 PostgreSQL에 실행 상태를 저장했습니다. 사용자가 돌아오면 세션 소유권과 승인 결과를 확인하고 해당 작업을 재개했습니다.',
+          'I used DBOS and PostgreSQL to preserve pending runs across disconnects. When a user returned, I checked session ownership and the approval decision before resuming the run.',
         ),
       },
       {
-        title: copy(
-          '느린 응답을 모델 호출과 도구 실행으로 나눠 보기',
-          'Locating latency across model and tool calls',
-        ),
+        title: copy('응답 지연이 발생한 구간 찾기', 'Locating a slow step'),
         text: copy(
-          'FastAPI·httpx·Pydantic AI를 OpenTelemetry로 계측하고 요청과 세션 정보를 하위 스팬에 연결했습니다. OTLP Collector로 수집한 로그·트레이스·메트릭을 ClickHouse에 저장해 HyperDX에서 첫 응답 지연과 전체 실행 시간을 구분해 볼 수 있게 했습니다.',
-          'I instrumented FastAPI, httpx and Pydantic AI with OpenTelemetry and attached request and session context to child spans. Logs, traces and metrics flowed through an OTLP Collector into ClickHouse. In HyperDX I could distinguish time to first chunk from total runtime.',
+          '같은 요청에서 모델과 도구를 여러 번 호출하면 전체 응답 시간만으로는 지연 원인을 알기 어렵습니다. 각 호출의 시작과 종료 시점을 한 트레이스에서 비교하고, 모델의 첫 응답까지 걸린 시간과 전체 실행 시간을 구분해 볼 수 있게 했습니다.',
+          'A single request can involve several model and tool calls. I made their timings visible in one trace so we could compare time to the first model output with total runtime and see which calls contributed to a delay.',
         ),
       },
     ],
     resultTitle: copy('검증과 PoC 인계', 'Testing and handoff'),
     result: copy(
-      '권한과 세션, DBOS 재개 동작을 회귀 테스트하고 목표지향 업무 에이전트 PoC 개발과 인계에 참여했습니다. 관련 프로젝트에서는 메일 검색과 요약, 문서 처리 상태와 근거 조회를 웹 콘솔에 연결했습니다.',
-      'I ran regression tests for permissions, sessions and DBOS resumption and helped deliver and hand off the goal-oriented agent proof of concept. Related integrations brought email search, summaries, document status and evidence into the console.',
+      '웹 콘솔에서 문서 처리 상태와 답변의 출처를 조회할 수 있도록 연결했습니다. 접근 권한, 세션 격리, 중단된 작업의 재개 동작을 회귀 테스트하고 업무 자동화 에이전트 PoC를 팀과 함께 인계했습니다.',
+      'I connected the web console to document status and source lookups. I tested access permissions, session isolation and resumption, then helped the team hand off the agent proof of concept.',
     ),
   },
 ]

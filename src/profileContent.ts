@@ -12,8 +12,12 @@ export const background = [
         'I built banner generation and editing APIs with concurrency controls and partial-failure recovery.',
       ),
       copy(
-        '에이전트가 사용자 승인 후 작업을 재개하도록 구현하고, OpenTelemetry로 모델 호출과 도구 실행을 추적했습니다.',
-        'I implemented agent resumption after approval and traced model and tool calls with OpenTelemetry.',
+        'ArcadeDB를 활용한 온톨로지 기반 지식베이스의 문서 수집·검색 기능을 개발했습니다.',
+        'I worked on document ingestion and search for an ontology-based knowledge base using ArcadeDB.',
+      ),
+      copy(
+        'LangGraph와 LangChain으로 업무 에이전트를 개발하고, LiteLLM을 통한 모델 호출과 도구 실행을 OpenTelemetry로 추적했습니다.',
+        'I built agents with LangGraph and LangChain, called models through LiteLLM and traced model and tool calls with OpenTelemetry.',
       ),
     ],
   },
