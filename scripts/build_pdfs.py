@@ -172,7 +172,7 @@ def resume():
     )
 
     entry(y + 40, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
-    detail(y + 68, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
+    detail(y + 68, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전 PoC를 수행했습니다.")
 
     y += 110
     heading(y, "기술 스택")
