@@ -186,9 +186,9 @@ def resume():
     y += 31
     for area, technologies in [
         ("언어·백엔드", ("Python", "Rust", "FastAPI", "Celery")),
-        ("AI·검색", ("Pydantic AI", "MCP", "pgvector", "Whisper")),
-        ("데이터·메시징", ("PostgreSQL", "MongoDB", "Redis", "NATS")),
-        ("인프라·배포", ("AWS", "Docker", "Kubernetes", "Argo CD")),
+        ("LLM·에이전트", ("LangChain", "LangGraph", "LiteLLM", "MCP")),
+        ("데이터·메시징", ("PostgreSQL (pgvector)", "MongoDB", "Redis", "NATS")),
+        ("인프라·운영", ("AWS", "Docker", "Kubernetes", "OpenTelemetry")),
     ]:
         label(left, y, area, 12.2, ink, medium=True)
         label(left + 100, y, "  ·  ".join(technologies), 12.4, body)
