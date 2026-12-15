@@ -158,8 +158,8 @@ def resume():
             "Andrej Karpathy가 제안한 LLM Wiki를 기반으로 지식 관리 서비스를 공동 개발했습니다.")
     project(267, "vaetki", "API 설계·AI 연동",
             "상품 이미지를 활용한 AI 배너 생성·편집 기능의 백엔드를 개발했습니다.")
-    project(328, "agp-note", "AI 회의록·업무 지원 시스템",
-            "회의 음성을 자동으로 전사·저장하고 Jira 업무 등록을 지원하는 앱을 단독 개발했습니다.")
+    project(328, "agp-note", "회의 음성 자동 전사·저장 시스템 단독 개발",
+            "사내 Confluence·Jira와 연동하고, 사용자의 AI 서비스에 MCP로 회의록 기능을 제공했습니다.")
 
     entry(396, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
     detail(424, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
