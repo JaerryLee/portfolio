@@ -1,7 +1,7 @@
 import { Icon } from './Icons'
 import { BannerEditor, CitationDemo } from './ProjectVisuals'
 import { blogPostUrl } from './links'
-import { featured, type Locale, type Project } from './projects'
+import { projects, type Locale, type Project } from './projects'
 
 export default function ProjectCaseStudy({
   project,
@@ -11,12 +11,15 @@ export default function ProjectCaseStudy({
   locale: Locale
 }) {
   const ko = locale === 'ko'
-  const next = featured.find((item) => item.id !== project.id)!
+  const index = projects.indexOf(project)
+  const previous = projects[index - 1]
+  const next = projects[index + 1]
+  const listLabel = ko ? '프로젝트 목록' : 'Projects'
   return (
     <article className="reading case">
       <a href="#projects" className="back">
         <Icon name="left" />
-        {ko ? '프로젝트 목록' : 'Projects'}
+        {listLabel}
       </a>
       <header>
         <p className="eyebrow">NC AI&ensp; / &ensp;{project.period}</p>
@@ -73,7 +76,8 @@ export default function ProjectCaseStudy({
       <section>
         <h2>{project.resultTitle[locale]}</h2>
         <p>{project.result[locale]}</p>
-        <p className="tech">{project.tech.join(' · ')}</p>
+        {project.scopeNote && <p className="scope-note">{project.scopeNote[locale]}</p>}
+        <p className="tech">{project.tech.join('\u00a0· ')}</p>
         {(project.notes || project.press) && (
           <div className="resources">
             {project.notes?.map((note) => (
@@ -95,13 +99,16 @@ export default function ProjectCaseStudy({
           </div>
         )}
       </section>
-      <div className="next">
-        <a href="#projects" className="back">
+      <div className="next" role="navigation" aria-label={ko ? '프로젝트 이동' : 'Project navigation'}>
+        <a
+          href={previous ? '#project/' + previous.id : '#projects'}
+          rel={previous ? 'prev' : undefined}
+        >
           <Icon name="left" />
-          {ko ? '프로젝트 목록' : 'Projects'}
+          {previous?.title ?? listLabel}
         </a>
-        <a href={'#project/' + next.id}>
-          {next.title} <Icon name="right" />
+        <a href={next ? '#project/' + next.id : '#projects'} rel={next ? 'next' : undefined}>
+          {next?.title ?? listLabel} <Icon name="right" />
         </a>
       </div>
     </article>

@@ -27,6 +27,7 @@ export type Project = {
   decisions: Point[]
   resultTitle: Translation
   result: Translation
+  scopeNote?: Translation
 }
 
 export const featured: Project[] = [
@@ -117,10 +118,14 @@ export const featured: Project[] = [
         ),
       },
     ],
-    resultTitle: copy('회귀 테스트와 검증 범위', 'Regression tests and scope'),
+    resultTitle: copy('수집 재개와 인용 검증 결과', 'Testing import recovery and citation checks'),
     result: copy(
-      '수집을 재개하고 인용문이 해당 버전의 원문과 일치하는지 확인할 수 있게 했습니다. 답변의 의미적 정확성은 별도로 평가해야 합니다. 2026년 10월 코어 개발을 마쳤고 일부 운영체제와 GUI의 수동 검증이 남아 있었습니다.',
-      'Users could resume imports and verify that each quote matched its source version. Semantic accuracy needs a separate evaluation. Core work finished in October 2026, with some manual platform and GUI checks pending.',
+      '문서 수집이 중단된 뒤 다시 실행하면 남은 문서부터 수집이 이어지는 것을 확인했습니다. 여러 문서를 인용한 답변에서 원문 하나를 수정하자 해당 인용 링크만 사라지고 다른 문서의 유효한 인용은 유지됐습니다.',
+      'I confirmed that an interrupted import resumed with the remaining documents. When I edited one of several sources cited in an answer, only the affected citation disappeared. The other valid citations stayed in place.',
+    ),
+    scopeNote: copy(
+      '인용문이 원문과 일치해도 답변의 의미적 정확성은 별도로 평가해야 합니다. 2026년 10월 코어 개발을 마쳤고 일부 운영체제와 GUI의 수동 검증이 남아 있었습니다.',
+      'These checks establish whether a quote matches its source. Evaluating the answer’s accuracy requires a separate review. Core development finished in October 2026, with some manual platform and GUI checks pending.',
     ),
   },
   {
@@ -144,6 +149,10 @@ export const featured: Project[] = [
       {
         slug: 'vaetki-banner-backend',
         label: copy('작업 상태와 크레딧 설계', 'Jobs and credits (KO)'),
+      },
+      {
+        slug: 'mongodb-document-concurrency',
+        label: copy('MongoDB 동시 편집 실험', 'MongoDB concurrency experiment (KO)'),
       },
     ],
     press: 'https://nc-ai.com/ko/newsroom/press/vaetki-commerce-launch',
@@ -220,103 +229,117 @@ export const featured: Project[] = [
         ),
       },
     ],
-    resultTitle: copy('시안 복구와 배포 자동화', 'Recovery and deployment'),
+    resultTitle: copy('부분 실패와 동시 편집 검증', 'Testing recovery and concurrent edits'),
     result: copy(
-      '사용자가 완성된 시안을 다시 생성할 필요 없이 실패한 후속 작업만 재시도할 수 있게 했습니다. 개발 환경과 릴리스 후보 환경(Dev/RC)은 Jenkins·Helm·Argo CD로 배포를 자동화했고, 운영 배포는 별도 팀이 담당했습니다.',
-      'Users could keep completed designs and retry unfinished steps. I automated development and release-candidate deployments with Jenkins, Helm and Argo CD. A separate team handled production.',
+      '시안을 저장한 뒤 썸네일 생성만 실패하는 상황을 재현했습니다. 저장한 시안은 그대로 남았고 썸네일만 다시 만들 수 있었습니다. 같은 시안을 동시에 편집했을 때도 늦게 끝난 이전 작업이 최신 편집본을 덮어쓰지 않는 것을 확인했습니다.',
+      'I reproduced a thumbnail failure after saving a design. The saved design stayed intact, and I could retry just the thumbnail. In a concurrent edit test, I confirmed that an earlier job finishing late could not overwrite the latest edit.',
+    ),
+    scopeNote: copy(
+      'Jenkins·Helm·Argo CD로 개발 및 릴리스 후보 환경(Dev/RC)의 배포를 자동화했습니다. 운영 배포는 별도 팀이 담당했습니다.',
+      'I automated deployments to development and release candidate environments with Jenkins, Helm and Argo CD. A separate team handled production.',
     ),
   },
 ]
 
 export const other: Project[] = [
   {
-    id: 'dainos-finder',
-    title: 'Dainos Finder',
-    period: '2026.10',
-    description: copy('계약서 검토부터 승인 이력 관리까지', 'Contract review and approval history'),
-    lead: copy(
-      '여러 계약서에서 충돌하는 조항을 찾아 적용할 문안을 정하고, AI의 판정 근거와 검토자의 최종 결정을 함께 확인하는 웹 화면과 API를 개발했습니다.',
-      'I built the web app and API for resolving conflicting clauses across contracts, checking the evidence behind AI findings and recording the reviewer’s final decision.',
+    id: 'dainos',
+    title: 'Agent Platform',
+    period: '2026',
+    description: copy(
+      '온톨로지 기반 지식베이스와 업무 에이전트 개발',
+      'An ontology-based knowledge base and AI agents for everyday work',
     ),
-    role: copy('팀 개발 · 계약 검토 웹 및 API', 'Team project · Review interface and API'),
-    tech: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'SSE'],
+    lead: copy(
+      '메일과 문서에서 관련 업무를 찾고 판단의 근거가 된 원문을 확인하는 플랫폼을 팀과 개발했습니다. 지식베이스의 문서 수집·검색과 업무 에이전트 개발에 참여하고, 모델 호출과 도구 실행을 추적할 수 있게 했습니다.',
+      'I helped build a platform that connects tasks to the emails and documents behind them. I worked on document ingestion and search, developed AI agents, and traced model and tool calls across a request.',
+    ),
+    role: copy(
+      '팀 개발 · 지식베이스 연동, 업무 에이전트 개발, 실행 추적',
+      'Team project · Knowledge base integration, agent development and tracing',
+    ),
+    tech: ['ArcadeDB', 'LangGraph', 'LangChain', 'LiteLLM', 'OpenTelemetry', 'FastAPI', 'NATS', 'PostgreSQL'],
+    notes: [
+      {
+        slug: 'dainos-agentic-platform',
+        label: copy('지식베이스와 에이전트 설계', 'Knowledge base and agents (KO)'),
+      },
+      {
+        slug: 'llm-ops-opentelemetry',
+        label: copy('모델·도구 호출 추적', 'Model and tool tracing (KO)'),
+      },
+    ],
     challenge: copy(
-      'AI가 검토하는 동안 조항을 수정하면?',
-      'What if a reviewer edits a clause mid-analysis?',
+      '업무의 근거가 된 메일과 문서를 어떻게 찾을까?',
+      'Which emails and documents explain a task?',
     ),
     problem: copy(
-      '검토자가 충돌을 해소해 적용 문안을 바꿔도, 에이전트는 그 전에 읽은 조항으로 판정을 마칠 수 있습니다. 판정이 어떤 입력을 사용했는지 확인하고 현재 문안에 유효한 결과만 반영하도록 했습니다.',
-      'An agent might finish analyzing a clause after a reviewer has resolved a conflict and changed the wording. I tied each finding to the input it analyzed so only applicable results could be recorded.',
+      '예를 들어 일정이 바뀐 이유를 확인하려면 변경을 논의한 메일과 최종 일정을 담은 문서를 함께 살펴봐야 합니다. 업무와 관련 자료의 관계를 온톨로지로 정의한 지식베이스(KB)를 연동해, 사용자가 열람할 수 있는 원문을 답변과 함께 제공했습니다.',
+      'To understand a schedule change, someone might need both the email discussing the change and the document recording the final date. I integrated a knowledge base (KB) whose ontology relates tasks to source material. The console returns answers with sources the user has permission to read.',
     ),
-    flowTitle: copy('계약 검토와 승인 절차', 'Contract review and approval'),
+    flowTitle: copy('문서 질의와 출처 확인', 'From a question to its sources'),
     steps: [
-      step('문서 등록', 'Register', '조항 · 원문 위치', 'Clauses · Sources'),
-      step('충돌 해소', 'Resolve conflicts', '우선순위 · 태그', 'Priority · Tags'),
-      step('판정 검토', 'Check findings', '근거 · 입력 버전', 'Evidence · Revision'),
-      step('대응안 승인', 'Review draft', '승인 · 반려 이력', 'Decision history'),
+      step('질문 접수', 'Receive query', 'FastAPI BFF'),
+      step('접근 권한 확인', 'Check access', 'KB Service'),
+      step('관련 자료 조회', 'Find sources', 'KB Core · ArcadeDB'),
+      step('답변·출처 표시', 'Show evidence', '웹 콘솔', 'Web console'),
     ],
     focus: {
-      title: copy('검토 화면과 판정 에이전트의 역할', 'Where review state lives'),
+      title: copy('지식베이스와 업무 에이전트의 역할', 'How retrieval, agents and tracing fit together'),
       rows: [
         {
-          title: copy('검토 화면', 'Review interface'),
+          title: copy('온톨로지 기반 KB', 'Knowledge base'),
+          model: copy('ArcadeDB · NATS', 'ArcadeDB · NATS'),
           text: copy(
-            'React와 TypeScript로 조항과 원문 위치를 연결했습니다. 사용자가 충돌을 해소하고 태그를 확정하면 HTTP로 실행을 요청하고 SSE로 진행 상황을 받습니다. 취소와 오류도 화면에서 처리했습니다.',
-            'I linked each clause to its source in React and TypeScript. Once reviewers resolve conflicts and confirm tags, the UI starts a run over HTTP and consumes SSE progress, including cancellation and error handling.',
+            '지식베이스는 ArcadeDB에 업무와 메일·문서 사이의 관계를 저장합니다. 저는 NATS로 전달된 문서 수집 작업의 상태를 관리하고, 지식 서비스에서 권한을 확인한 뒤 KB Core에 질의하는 API를 구현했습니다.',
+            'The knowledge base stores relationships between tasks, emails and documents in ArcadeDB. I tracked ingestion jobs delivered through NATS and implemented the service API that checks access before querying KB Core.',
           ),
         },
         {
-          title: copy('검토 상태와 API', 'Review API'),
+          title: copy('업무 에이전트', 'AI agents'),
+          model: copy('LangGraph · LangChain · LiteLLM', 'LangGraph · LangChain · LiteLLM'),
           text: copy(
-            'FastAPI와 PostgreSQL에서 검토 단계와 판정 입력을 관리했습니다. 팀의 판정 에이전트가 기준 상태를 읽고 근거와 결과를 제출하면 API에서 반영 조건을 검사합니다.',
-            'I managed stages and inputs in FastAPI and PostgreSQL. The team’s assessment agent reads that state and submits findings with evidence. The API decides whether to accept them.',
+            'LangGraph와 LangChain을 활용해 메일 검색·요약 등 업무를 처리하는 에이전트를 개발했습니다. 모델 호출에는 팀에서 운영하는 LiteLLM을 사용하고, 도구를 실행하기 전에 사용자 권한과 승인 여부를 확인했습니다.',
+            'I used LangGraph and LangChain to build agents for tasks such as searching and summarizing email. Model calls went through the team’s LiteLLM gateway. I checked permissions and any required approvals before running tools.',
           ),
         },
         {
-          title: copy('모델과 번역', 'Model integration'),
+          title: copy('실행 추적', 'Tracing'),
+          model: copy('OpenTelemetry · ClickHouse · HyperDX', 'OpenTelemetry · ClickHouse · HyperDX'),
           text: copy(
-            '팀은 사내 VAETKI LLM을 vLLM으로 서빙하고 LiteLLM으로 요청을 라우팅했습니다. 저는 페이지별 번역을 별도로 저장하고 재사용해 번역문을 열어도 원문과 판정 입력이 유지되도록 했습니다.',
-            'The team served the internal VAETKI LLM with vLLM and routed calls through LiteLLM. I stored and reused page translations separately so viewing a translation left the source and assessment input intact.',
+            'OpenTelemetry로 API 요청과 세션 정보를 모델 호출과 도구 실행에 연결했습니다. OTLP Collector를 통해 수집한 로그와 트레이스를 ClickHouse에 저장하고 HyperDX에서 요청별로 조회할 수 있게 했습니다.',
+            'I used OpenTelemetry to carry request and session identifiers into model and tool spans. I connected the OTLP Collector to ClickHouse so logs and traces for the same request could be inspected together in HyperDX.',
           ),
         },
       ],
     },
     decisions: [
       {
-        title: copy(
-          '사람의 편집과 AI 판정에 각각 맞는 버전 검사',
-          'Checking the right revision for each writer',
-        ),
+        title: copy('중복 수집을 막기 위해 처리 이력 확인하기', 'Checking prior work on redelivery'),
         text: copy(
-          'PostgreSQL 행 잠금을 획득한 뒤 현재 단계를 다시 읽었습니다. 사람의 수정에는 화면에서 읽은 실행 버전을, 에이전트의 판정에는 분석에 사용한 입력 버전을 대조했습니다. 재전송된 요청은 중복 키와 입력값을 함께 비교했습니다.',
-          'Under a PostgreSQL row lock, I rechecked the stage. Human edits had to match the run revision shown in the UI. Agent writes had to match the analyzed input revision. Retries were checked against both the idempotency key and the payload.',
+          '문서 반영 직후에 연결이 끊기면 같은 작업이 다시 전달될 수 있습니다. 작업을 처리 중인 실행 주체와 이미 반영한 단계를 기록해, 재전달 시 남은 작업을 판단할 수 있게 했습니다.',
+          'If a connection drops after a document update, the same job can arrive again. I recorded worker ownership and a journal of applied steps so a worker could determine what remained to be done.',
         ),
       },
       {
-        title: copy(
-          '근거와 미결 항목을 확인한 뒤 다음 단계로',
-          'Checking evidence before advancing',
-        ),
+        title: copy('브라우저를 닫아도 승인한 작업 이어 가기', 'Resuming a run after approval'),
         text: copy(
-          '판정 근거가 가리키는 원문 위치를 확인하고 미해결 충돌, 보류 항목, 누락된 대응안이 남아 있으면 해당 단계를 완료할 수 없도록 API에서 검사했습니다.',
-          'I checked the source location behind each finding. The API blocked progression at the relevant stage if conflicts, deferred items or missing responses remained.',
+          '도구 실행이 승인을 기다리는 동안 연결이 끊겨도 작업을 이어 갈 수 있도록 DBOS와 PostgreSQL에 실행 상태를 저장했습니다. 사용자가 돌아오면 세션 소유권과 승인 결과를 확인하고 해당 작업을 재개했습니다.',
+          'I used DBOS and PostgreSQL to preserve pending runs across disconnects. When a user returned, I checked session ownership and the approval decision before resuming the run.',
         ),
       },
       {
-        title: copy(
-          '반려된 초안과 승인 당시 문안 보존하기',
-          'Preserving drafts and the exact text approved',
-        ),
+        title: copy('응답 지연이 발생한 구간 찾기', 'Locating a slow step'),
         text: copy(
-          '반려하면 작성 중이던 대응안을 유지해 다시 수정할 수 있게 했습니다. 승인할 때는 그 시점의 문안을 이력에 따로 남겨 나중에도 어떤 내용에 동의했는지 확인할 수 있게 했습니다.',
-          'A rejected response stayed editable. On approval, I saved the wording in the decision history so a later reader could see exactly what the reviewer accepted.',
+          '같은 요청에서 모델과 도구를 여러 번 호출하면 전체 응답 시간만으로는 지연 원인을 알기 어렵습니다. 각 호출의 시작과 종료 시점을 한 트레이스에서 비교하고, 모델의 첫 응답까지 걸린 시간과 전체 실행 시간을 구분해 볼 수 있게 했습니다.',
+          'A single request can involve several model and tool calls. I made their timings visible in one trace so we could compare time to the first model output with total runtime and see which calls contributed to a delay.',
         ),
       },
     ],
-    resultTitle: copy('검토 단계별 회귀 테스트', 'Testing review state transitions'),
+    resultTitle: copy('검증과 PoC 인계', 'Testing and handoff'),
     result: copy(
-      '2026년 10월 22일 기준 웹과 API를 구현하고 pytest·Vitest·Playwright로 회귀 테스트를 진행했습니다. 합성 계약서와 고정한 에이전트 응답으로 DB 상태 전이를 검증했으며, 실제 판정 에이전트 연동과 사용자 인수 테스트는 진행 중이었습니다.',
-      'By October 22, 2026, I had implemented the web app and API and run regressions with pytest, Vitest and Playwright. Synthetic contracts and fixed agent replies exercised database transitions. Live agent integration and user acceptance testing were still in progress.',
+      '회귀 테스트에서 사용자가 다른 사람의 세션에 접근할 수 없는지, 승인을 기다리던 작업이 중단된 지점부터 재개되는지 확인했습니다. 웹 콘솔에서 문서 처리 상태와 답변의 출처를 조회할 수 있도록 연결하고, 팀과 함께 업무 자동화 에이전트 PoC를 인계했습니다.',
+      'I ran regression tests to check that users could access only their own sessions and that paused runs resumed after approval. I added document status and source lookups to the web console and helped the team hand off the agent proof of concept.',
     ),
   },
   {
@@ -324,14 +347,17 @@ export const other: Project[] = [
     title: 'AGP Note',
     period: '2026',
     description: copy(
-      'AI 회의록 데스크톱 앱 단독 개발',
-      'AI meeting notes desktop app, built independently',
+      '사내 회의에 사용한 AI 회의록 앱 단독 개발',
+      'An AI meeting notes app I built for colleagues and myself',
     ),
     lead: copy(
-      '회의 녹음을 발언자별로 전사하고, 요약의 근거가 된 발언을 확인한 뒤 Confluence에 회의록을 게시하고 Jira에 후속 작업을 등록하는 앱을 만들었습니다.',
-      'I built a desktop app that transcribes meetings by speaker, links summaries to the original conversation and publishes reviewed notes to Confluence and selected tasks to Jira.',
+      '동료들과 실제 사내 회의에서 사용한 데스크톱 앱을 개발했습니다. 회의 녹음을 발언자별로 전사하고, 요약의 근거가 된 발언을 확인한 뒤 Confluence에 회의록을 게시하고 Jira에 후속 작업을 등록할 수 있습니다.',
+      'I built a desktop app that my colleagues and I used in meetings. It transcribes conversations by speaker, links summaries to the original remarks and lets users publish minutes to Confluence and tasks to Jira.',
     ),
-    role: copy('사내 사이드 프로젝트 · 단독 개발', 'Internal side project · Solo developer'),
+    role: copy(
+      '사내 사이드 프로젝트 · 약 4주간 단독 개발',
+      'Internal side project · Built independently in about four weeks',
+    ),
     tech: ['Tauri 2', 'Svelte', 'Rust', 'SQLite', 'MCP', 'Velopack'],
     notes: [
       {
@@ -448,103 +474,99 @@ export const other: Project[] = [
     ),
   },
   {
-    id: 'dainos',
-    title: 'Agent Platform',
-    period: '2026',
-    description: copy(
-      '온톨로지 기반 지식베이스와 업무 에이전트 개발',
-      'An ontology-based knowledge base and AI agents for everyday work',
-    ),
+    id: 'dainos-finder',
+    title: 'Dainos Finder',
+    period: '2026.10',
+    description: copy('계약서 검토부터 승인 이력 관리까지', 'Contract review and approval history'),
     lead: copy(
-      '메일과 문서에서 관련 업무를 찾고 판단의 근거가 된 원문을 확인하는 플랫폼을 팀과 개발했습니다. 지식베이스의 문서 수집·검색과 업무 에이전트 개발에 참여하고, 모델 호출과 도구 실행을 추적할 수 있게 했습니다.',
-      'I helped build a platform that connects tasks to the emails and documents behind them. I worked on document ingestion and search, developed AI agents, and traced model and tool calls across a request.',
+      '여러 계약서에서 충돌하는 조항을 찾아 적용할 문안을 정하고, AI의 판정 근거와 검토자의 최종 결정을 함께 확인하는 웹 화면과 API를 개발했습니다.',
+      'I built the web app and API for resolving conflicting clauses across contracts, checking the evidence behind AI findings and recording the reviewer’s final decision.',
     ),
-    role: copy(
-      '팀 개발 · 지식베이스 연동, 업무 에이전트 개발, 실행 추적',
-      'Team project · Knowledge base integration, agent development and tracing',
-    ),
-    tech: ['ArcadeDB', 'LangGraph', 'LangChain', 'LiteLLM', 'OpenTelemetry', 'FastAPI', 'NATS', 'PostgreSQL'],
-    notes: [
-      {
-        slug: 'dainos-agentic-platform',
-        label: copy('지식베이스와 에이전트 설계', 'Knowledge base and agents (KO)'),
-      },
-      {
-        slug: 'llm-ops-opentelemetry',
-        label: copy('모델·도구 호출 추적', 'Model and tool tracing (KO)'),
-      },
-    ],
+    role: copy('팀 개발 · 계약 검토 웹 및 API', 'Team project · Review interface and API'),
+    tech: ['React', 'TypeScript', 'FastAPI', 'PostgreSQL', 'SSE'],
     challenge: copy(
-      '업무의 근거가 된 메일과 문서를 어떻게 찾을까?',
-      'Which emails and documents explain a task?',
+      'AI가 검토하는 동안 조항을 수정하면?',
+      'What if a reviewer edits a clause mid-analysis?',
     ),
     problem: copy(
-      '예를 들어 일정이 바뀐 이유를 확인하려면 변경을 논의한 메일과 최종 일정을 담은 문서를 함께 살펴봐야 합니다. 업무와 관련 자료의 관계를 온톨로지로 정의한 지식베이스(KB)를 연동해, 사용자가 열람할 수 있는 원문을 답변과 함께 제공했습니다.',
-      'To understand a schedule change, someone might need both the email discussing the change and the document recording the final date. I integrated a knowledge base (KB) whose ontology relates tasks to source material. The console returns answers with sources the user has permission to read.',
+      '검토자가 충돌을 해소해 적용 문안을 바꿔도, 에이전트는 그 전에 읽은 조항으로 판정을 마칠 수 있습니다. 판정이 어떤 입력을 사용했는지 확인하고 현재 문안에 유효한 결과만 반영하도록 했습니다.',
+      'An agent might finish analyzing a clause after a reviewer has resolved a conflict and changed the wording. I tied each finding to the input it analyzed so only applicable results could be recorded.',
     ),
-    flowTitle: copy('문서 질의와 출처 확인', 'From a question to its sources'),
+    flowTitle: copy('계약 검토와 승인 절차', 'Contract review and approval'),
     steps: [
-      step('질문 접수', 'Receive query', 'FastAPI BFF'),
-      step('접근 권한 확인', 'Check access', 'KB Service'),
-      step('관련 자료 조회', 'Find sources', 'KB Core · ArcadeDB'),
-      step('답변·출처 표시', 'Show evidence', '웹 콘솔', 'Web console'),
+      step('문서 등록', 'Register', '조항 · 원문 위치', 'Clauses · Sources'),
+      step('충돌 해소', 'Resolve conflicts', '우선순위 · 태그', 'Priority · Tags'),
+      step('판정 검토', 'Check findings', '근거 · 입력 버전', 'Evidence · Revision'),
+      step('대응안 승인', 'Review draft', '승인 · 반려 이력', 'Decision history'),
     ],
     focus: {
-      title: copy('지식베이스와 업무 에이전트의 역할', 'How retrieval, agents and tracing fit together'),
+      title: copy('검토 화면과 판정 에이전트의 역할', 'Where review state lives'),
       rows: [
         {
-          title: copy('온톨로지 기반 KB', 'Knowledge base'),
-          model: copy('ArcadeDB · NATS', 'ArcadeDB · NATS'),
+          title: copy('검토 화면', 'Review interface'),
           text: copy(
-            '지식베이스는 ArcadeDB에 업무와 메일·문서 사이의 관계를 저장합니다. 저는 NATS로 전달된 문서 수집 작업의 상태를 관리하고, 지식 서비스에서 권한을 확인한 뒤 KB Core에 질의하는 API를 구현했습니다.',
-            'The knowledge base stores relationships between tasks, emails and documents in ArcadeDB. I tracked ingestion jobs delivered through NATS and implemented the service API that checks access before querying KB Core.',
+            'React와 TypeScript로 조항과 원문 위치를 연결했습니다. 사용자가 충돌을 해소하고 태그를 확정하면 HTTP로 실행을 요청하고 SSE로 진행 상황을 받습니다. 취소와 오류도 화면에서 처리했습니다.',
+            'I linked each clause to its source in React and TypeScript. Once reviewers resolve conflicts and confirm tags, the UI starts a run over HTTP and consumes SSE progress, including cancellation and error handling.',
           ),
         },
         {
-          title: copy('업무 에이전트', 'AI agents'),
-          model: copy('LangGraph · LangChain · LiteLLM', 'LangGraph · LangChain · LiteLLM'),
+          title: copy('검토 상태와 API', 'Review API'),
           text: copy(
-            'LangGraph와 LangChain을 활용해 메일 검색·요약 등 업무를 처리하는 에이전트를 개발했습니다. 모델 호출에는 팀에서 운영하는 LiteLLM을 사용하고, 도구를 실행하기 전에 사용자 권한과 승인 여부를 확인했습니다.',
-            'I used LangGraph and LangChain to build agents for tasks such as searching and summarizing email. Model calls went through the team’s LiteLLM gateway. I checked permissions and any required approvals before running tools.',
+            'FastAPI와 PostgreSQL에서 검토 단계와 판정 입력을 관리했습니다. 팀의 판정 에이전트가 기준 상태를 읽고 근거와 결과를 제출하면 API에서 반영 조건을 검사합니다.',
+            'I managed stages and inputs in FastAPI and PostgreSQL. The team’s assessment agent reads that state and submits findings with evidence. The API decides whether to accept them.',
           ),
         },
         {
-          title: copy('실행 추적', 'Tracing'),
-          model: copy('OpenTelemetry · ClickHouse · HyperDX', 'OpenTelemetry · ClickHouse · HyperDX'),
+          title: copy('모델과 번역', 'Model integration'),
           text: copy(
-            'OpenTelemetry로 API 요청과 세션 정보를 모델 호출과 도구 실행에 연결했습니다. OTLP Collector를 통해 수집한 로그와 트레이스를 ClickHouse에 저장하고 HyperDX에서 요청별로 조회할 수 있게 했습니다.',
-            'I used OpenTelemetry to carry request and session identifiers into model and tool spans. I connected the OTLP Collector to ClickHouse so logs and traces for the same request could be inspected together in HyperDX.',
+            '팀은 사내 VAETKI LLM을 vLLM으로 서빙하고 LiteLLM으로 요청을 라우팅했습니다. 저는 페이지별 번역을 별도로 저장하고 재사용해 번역문을 열어도 원문과 판정 입력이 유지되도록 했습니다.',
+            'The team served the internal VAETKI LLM with vLLM and routed calls through LiteLLM. I stored and reused page translations separately so viewing a translation left the source and assessment input intact.',
           ),
         },
       ],
     },
     decisions: [
       {
-        title: copy('중복 수집을 막기 위해 처리 이력 확인하기', 'Checking prior work on redelivery'),
+        title: copy(
+          '사람의 편집과 AI 판정에 각각 맞는 버전 검사',
+          'Checking the right revision for each writer',
+        ),
         text: copy(
-          '문서 반영 직후에 연결이 끊기면 같은 작업이 다시 전달될 수 있습니다. 작업을 처리 중인 실행 주체와 이미 반영한 단계를 기록해, 재전달 시 남은 작업을 판단할 수 있게 했습니다.',
-          'If a connection drops after a document update, the same job can arrive again. I recorded worker ownership and a journal of applied steps so a worker could determine what remained to be done.',
+          'PostgreSQL 행 잠금을 획득한 뒤 현재 단계를 다시 읽었습니다. 사람의 수정에는 화면에서 읽은 실행 버전을, 에이전트의 판정에는 분석에 사용한 입력 버전을 대조했습니다. 재전송된 요청은 중복 키와 입력값을 함께 비교했습니다.',
+          'Under a PostgreSQL row lock, I rechecked the stage. Human edits had to match the run revision shown in the UI. Agent writes had to match the analyzed input revision. Retries were checked against both the idempotency key and the payload.',
         ),
       },
       {
-        title: copy('브라우저를 닫아도 승인한 작업 이어 가기', 'Resuming a run after approval'),
+        title: copy(
+          '근거와 미결 항목을 확인한 뒤 다음 단계로',
+          'Checking evidence before advancing',
+        ),
         text: copy(
-          '도구 실행이 승인을 기다리는 동안 연결이 끊겨도 작업을 이어 갈 수 있도록 DBOS와 PostgreSQL에 실행 상태를 저장했습니다. 사용자가 돌아오면 세션 소유권과 승인 결과를 확인하고 해당 작업을 재개했습니다.',
-          'I used DBOS and PostgreSQL to preserve pending runs across disconnects. When a user returned, I checked session ownership and the approval decision before resuming the run.',
+          '판정 근거가 가리키는 원문 위치를 확인하고 미해결 충돌, 보류 항목, 누락된 대응안이 남아 있으면 해당 단계를 완료할 수 없도록 API에서 검사했습니다.',
+          'I checked the source location behind each finding. The API blocked progression at the relevant stage if conflicts, deferred items or missing responses remained.',
         ),
       },
       {
-        title: copy('응답 지연이 발생한 구간 찾기', 'Locating a slow step'),
+        title: copy(
+          '반려된 초안과 승인 당시 문안 보존하기',
+          'Preserving drafts and the exact text approved',
+        ),
         text: copy(
-          '같은 요청에서 모델과 도구를 여러 번 호출하면 전체 응답 시간만으로는 지연 원인을 알기 어렵습니다. 각 호출의 시작과 종료 시점을 한 트레이스에서 비교하고, 모델의 첫 응답까지 걸린 시간과 전체 실행 시간을 구분해 볼 수 있게 했습니다.',
-          'A single request can involve several model and tool calls. I made their timings visible in one trace so we could compare time to the first model output with total runtime and see which calls contributed to a delay.',
+          '반려하면 작성 중이던 대응안을 유지해 다시 수정할 수 있게 했습니다. 승인할 때는 그 시점의 문안을 이력에 따로 남겨 나중에도 어떤 내용에 동의했는지 확인할 수 있게 했습니다.',
+          'A rejected response stayed editable. On approval, I saved the wording in the decision history so a later reader could see exactly what the reviewer accepted.',
         ),
       },
     ],
-    resultTitle: copy('검증과 PoC 인계', 'Testing and handoff'),
+    resultTitle: copy('검토 단계별 회귀 테스트', 'Testing review state transitions'),
     result: copy(
-      '웹 콘솔에서 문서 처리 상태와 답변의 출처를 조회할 수 있도록 연결했습니다. 접근 권한, 세션 격리, 중단된 작업의 재개 동작을 회귀 테스트하고 업무 자동화 에이전트 PoC를 팀과 함께 인계했습니다.',
-      'I connected the web console to document status and source lookups. I tested access permissions, session isolation and resumption, then helped the team hand off the agent proof of concept.',
+      '합성 계약서와 미리 정한 에이전트 응답으로 검토 절차를 반복하며 단계가 바뀔 때마다 PostgreSQL에 올바른 상태가 저장되는지 확인했습니다. API는 pytest로, 웹은 Vitest와 Playwright로 회귀 테스트했습니다.',
+      'I repeated the review flow with synthetic contracts and fixed agent replies, checking the state stored in PostgreSQL at each transition. I used pytest for API regression tests and Vitest and Playwright for the web app.',
+    ),
+    scopeNote: copy(
+      '2026년 10월 22일 기준으로 웹과 API 구현을 마쳤고, 실제 판정 에이전트 연동과 사용자 인수 테스트는 진행 중이었습니다.',
+      'As of October 22, 2026, the web app and API were complete. Integration with the live agent and user acceptance testing were still in progress.',
     ),
   },
 ]
+
+export const projects = [...featured, ...other]

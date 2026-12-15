@@ -160,7 +160,7 @@ def resume():
     entry(153, "NC AI", "AI Platform Engineer  ·  계약직", "2026.02 - 2026.11")
     y = project(
         184, "agp-wiki", "문서 수집·출처 검증",
-        "Andrej Karpathy가 제안한 LLM Wiki를 기반으로 지식 관리 서비스를 공동 개발했습니다.",
+        "Andrej Karpathy의 LLM Wiki를 바탕으로 문서 수집 재개와 인용 검증 기능을 개발했습니다.",
     )
     y = project(
         y + 32, "vaetki", "API 설계·AI 연동",

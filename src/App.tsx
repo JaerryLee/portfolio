@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'react'
-import { featured, other, type Locale } from './projects'
+import { featured, other, projects, type Locale } from './projects'
 import { background, campus } from './profileContent'
 import introduction from './introduction.json'
 import { blogUrl } from './links'
@@ -13,7 +13,6 @@ const locale: Locale = location.pathname.split('/').includes('en') ? 'en' : 'ko'
 const ko = locale === 'ko'
 const name = ko ? '이정재' : 'Jungjae Lee'
 const email = 'jerrylee1516@gmail.com'
-const projects = [...featured, ...other]
 const newTab = { target: '_blank', rel: 'noopener noreferrer' }
 const sectionLinks = [
   ['projects', ko ? '프로젝트' : 'Projects'],
@@ -56,11 +55,11 @@ function Hero() {
         <p className="bio">
           {ko ? (
             <>
-              NC AI에서 AI 문서 도구와 이미지 생성 서비스의 백엔드를 개발했습니다.
+              NC AI에서 지식 관리, 이미지 생성, 업무 자동화 서비스의 백엔드를 개발했습니다.
               <br /> AI 답변의 근거를 검증하고, 작업이 중단돼도 결과를 지키는 시스템을 만듭니다.
             </>
           ) : (
-            'At NC AI, I built backends for document search and image generation. I focus on verifiable AI answers and keeping user work safe through failures.'
+            'At NC AI, I built backend services for knowledge management, image generation and workflow automation. I design systems that verify AI citations and preserve completed work when a task is interrupted.'
           )}
         </p>
         <Downloads />

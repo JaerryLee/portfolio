@@ -78,6 +78,7 @@ footer a { color:var(--muted) }
 .case-facts dd { margin:0; text-wrap:pretty }
 .case-facts strong { display:block; margin:2px 0 5px; font-weight:650; color:var(--ink); letter-spacing:-.015em; line-height:1.45 }
 .case .resources { margin-top:10px }
+.case .scope-note { margin-top:12px; color:var(--muted); font-size:16px }
 .decision { margin-top:28px }
 .decision h3 { display:flex; align-items:baseline; gap:11px; margin-bottom:9px; font-size:19px }
 .decision span { font-size:15px; color:var(--blue); letter-spacing:0; flex:none; white-space:nowrap; font-variant-numeric:tabular-nums }
@@ -90,7 +91,8 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
 .resources { gap:20px; flex-wrap:wrap }
 .resources a, .next a:last-child { color:var(--blue); font-weight:630 }
 .resources svg { width:15px; height:15px }
-.next { margin-top:36px; padding:20px 0; border-top:1px solid var(--line); border-bottom:0 }
+.next { margin-top:36px; padding:20px 0; gap:16px; border-top:1px solid var(--line); border-bottom:0 }
+.next a:last-child { text-align:right }
 .about { max-width:720px; line-height:1.9 }
 .about .scope { margin-top:6px; line-height:1.5 }
 .about .lead { color:var(--ink); text-wrap:balance }

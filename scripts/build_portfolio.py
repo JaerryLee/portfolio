@@ -48,6 +48,13 @@ def render(page):
             if not projects:
                 raise ValueError("Missing project links. Build with GITHUB_ACTIONS=true pnpm build")
             routes.extend([*projects, "#campus", "#about"])
+        elif fragment.startswith("#project/"):
+            # The two case-study links must follow the order on the cover page.
+            adjacent = page.locator(".case .next a").evaluate_all("links => links.map(a => a.hash)")
+            expected = [routes[i] if routes[i].startswith("#project/") else "#projects"
+                        for i in (index - 1, index + 1)]
+            if adjacent != expected:
+                raise ValueError(f"Project links on {fragment}: {adjacent}, expected {expected}")
         view = page.evaluate("""async ({base, internal}) => {
             const root = document.querySelector('#root')
             root.querySelector('.skip-link')?.remove()
