@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 OUTPUT = ROOT / "public/downloads/portfolio.pdf"
 WEB = "https://jaerrylee.github.io/portfolio/"
+# Keep in-document navigation distinct from buttons opening the same routes online.
+INTERNAL = WEB + "index.html"
 WIDTH, HEIGHT = 1280, 960
 PT = 72 / 96
 
@@ -46,15 +48,40 @@ def render(page):
             if not projects:
                 raise ValueError("Missing project links. Build with GITHUB_ACTIONS=true pnpm build")
             routes.extend([*projects, "#campus", "#about"])
-        view = page.evaluate("""async base => {
+        view = page.evaluate("""async ({base, internal}) => {
             const root = document.querySelector('#root')
             root.querySelector('.skip-link')?.remove()
             for (const d of root.querySelectorAll('details')) d.open = true
             for (const im of document.images) im.loading = 'eager'
             for (const a of root.querySelectorAll('a')) {
                 const target = a.getAttribute('href')
-                a.href = new URL(target, base).href
-                a.removeAttribute('download')
+                a.href = new URL(target, target.startsWith('#') ? internal : base).href
+            }
+
+            // The live site still offers the original downloads.
+            const arrow = root.querySelector('nav a[href$="#about"] svg')
+            function webButton(text, hash = '') {
+                const a = document.createElement('a')
+                a.href = base + hash
+                a.append(text, arrow.cloneNode(true))
+                return a
+            }
+            for (const group of root.querySelectorAll('.downloads')) {
+                group.replaceChildren(webButton('웹 포트폴리오 보기'))
+            }
+            const statement = root.querySelector('.about-heading a[download]')
+            if (statement) statement.replaceWith(webButton('웹에서 읽기', location.hash))
+            if (root.querySelector('a[download]')) throw new Error('Unexpected download in web export')
+            const back = root.querySelector('.case .back, .campus .back')
+            if (back) {
+                const row = document.createElement('div')
+                row.style.cssText = 'display:flex; align-items:center; justify-content:space-between'
+                const button = webButton('웹에서 보기', location.hash)
+                button.style.cssText = 'display:inline-flex; align-items:center; gap:7px; font-size:15px; ' +
+                    'font-weight:620; color:var(--blue); border:1px solid #cad5e5; border-radius:9px; ' +
+                    'padding:0 14px; min-height:40px'
+                back.replaceWith(row)
+                row.append(back, button)
             }
             await Promise.all([...document.images].map(im => im.decode()))
             root.getBoundingClientRect()
@@ -69,7 +96,7 @@ def render(page):
                 controls: [...root.querySelectorAll('summary,.demo-panel .switch')].map(el =>
                     [box(el).left, y(el), box(el).right, y(el) + box(el).height])
             }
-        }""", WEB)
+        }""", {"base": WEB, "internal": INTERNAL})
         views.append(view)
 
     # Named pages retain the screen's width and each view's natural height.
@@ -118,9 +145,9 @@ def navigation(pdf, views):
         for ref in sheet.get("/Annots", []):
             link = ref.get_object()
             uri = link.get("/A", {}).get("/URI", "")
-            if not uri.startswith(WEB + "#"):
+            if not uri.startswith(INTERNAL + "#"):
                 continue
-            key = uri[len(WEB):]
+            key = uri[len(INTERNAL):]
             y = 0
             if key == "#top":
                 # Footer returns to the current view. The header links home.
@@ -159,8 +186,14 @@ def export(output, channel):
     result = BytesIO()
     pdf.write(result)
     for page, view in zip(PdfReader(result, strict=True).pages, views):
-        if view["title"].replace(" ", "") not in "".join(page.extract_text().split()):
+        text = "".join(page.extract_text().split())
+        if view["title"].replace(" ", "") not in text:
             raise ValueError(f"Missing text on {view['title']}")
+        urls = [a.get_object().get("/A", {}).get("/URI", "") for a in page.get("/Annots", [])]
+        if WEB + view["hash"] not in urls or "웹" not in text:
+            raise ValueError(f"Missing live page link on {view['title']}")
+        if any(urlsplit(url).path.lower().endswith(".pdf") for url in urls):
+            raise ValueError(f"Unexpected PDF download on {view['title']}")
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_bytes(result.getvalue())
 

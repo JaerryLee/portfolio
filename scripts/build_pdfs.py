@@ -77,6 +77,20 @@ def rule(y, color=LINE):
     doc.line(L, H-y, R, H-y)
 
 
+def web_button(x, y, title, url, *, right=False, color=BLUE):
+    text = title + "  ↗"
+    width = pdfmetrics.stringWidth(text, "Bold", 11.3) + 24
+    left = x - width if right else x
+    bottom = H - y - 10
+    doc.saveState()
+    doc.setLineWidth(0.8)
+    doc.setStrokeColor(HexColor(color))
+    doc.roundRect(left, bottom, width, 28, 6)
+    label(left + 12, y, text, 11.3, color, bold=True)
+    doc.linkURL(url, (left, bottom, left + width, bottom + 28), thickness=0)
+    doc.restoreState()
+
+
 def frame(kind, page, pages):
     label(L, 40, "JUNGJAE LEE", 10, BLUE, True, link=WEB)
     label(R, 40, kind, 9.5, MUTED, True, True)
@@ -134,16 +148,12 @@ def resume():
 
     end = label(left, 64, "이정재", 28, ink, bold=True)
     label(end + 16, 63, "AI 백엔드 엔지니어", 16, body, medium=True)
-    # These links are also readable on a printed copy.
-    x = left
-    for text, url in [
-        (MAIL, "mailto:" + MAIL),
-        ("github.com/JaerryLee", "https://github.com/JaerryLee"),
-        ("jaerrylee.github.io/portfolio/", WEB),
-    ]:
-        if x > left:
-            x = label(x + 13, 91, "·", 12, muted) + 13
-        x = label(x, 91, text, 11.6, muted, link=url)
+    web_button(right, 60, "웹 포트폴리오 보기", WEB, right=True, color=body)
+    x = label(left, 91, MAIL, 11.6, muted, link="mailto:" + MAIL)
+    x = label(x + 13, 91, "·", 12, muted) + 13
+    label(x, 91, "github.com/JaerryLee", 11.6, muted, link="https://github.com/JaerryLee")
+    # Keep the address legible on paper, too.
+    label(right, 91, "jaerrylee.github.io/portfolio/", 11.6, muted, right=True, link=WEB)
 
     heading(130, "경력")
     entry(161, "NC AI", "AI Platform Engineer  ·  Agent Platform Team  ·  계약직", "2026.02 - 2026.11")
@@ -215,8 +225,7 @@ def introduction():
         label(R, y, PROJECTS[slug]+"  ↗", 10.5, BLUE, True, True, WEB+"#project/"+slug)
         rule(y+12)
         paragraph(y+39, section["body"]["ko"], size=12, leading=20.5, limit=6)
-    label(L, 754, "이력서 PDF  ↗", 11, BLUE, True, link=WEB+"downloads/resume.pdf")
-    label(L+105, 754, "포트폴리오 PDF  ↗", 11, BLUE, True, link=WEB+"downloads/portfolio.pdf")
+    web_button(L, 754, "웹에서 자기소개서 읽기", WEB + "#about")
     label(R, 754, "기술 블로그  ↗", 11, BLUE, True, True, BLOG)
     doc.showPage()
     doc.save()
