@@ -60,22 +60,22 @@ def render(page):
 
             // The live site still offers the original downloads.
             const arrow = root.querySelector('nav a[href$="#about"] svg')
-            function webButton(text, hash = '') {
+            function webButton(hash = '') {
                 const a = document.createElement('a')
                 a.href = base + hash
-                a.append(text, arrow.cloneNode(true))
+                a.append(hash === '#about' ? '웹 자기소개서' : '웹 포트폴리오', arrow.cloneNode(true))
                 return a
             }
             for (const group of root.querySelectorAll('.downloads')) {
-                group.replaceChildren(webButton('웹 포트폴리오 보기'))
-                if (group.closest('.about')) group.append(webButton('웹에서 자기소개서 읽기', location.hash))
+                group.replaceChildren(webButton())
+                if (group.closest('.about')) group.append(webButton(location.hash))
             }
             if (root.querySelector('a[download]')) throw new Error('Unexpected download in web export')
             const back = root.querySelector('.case .back, .campus .back')
             if (back) {
                 const row = document.createElement('div')
                 row.style.cssText = 'display:flex; align-items:center; justify-content:space-between'
-                const button = webButton('웹에서 보기', location.hash)
+                const button = webButton(location.hash)
                 button.style.cssText = 'display:inline-flex; align-items:center; gap:7px; font-size:15px; ' +
                     'font-weight:620; color:var(--blue); border:1px solid #cad5e5; border-radius:9px; ' +
                     'padding:0 14px; min-height:40px'

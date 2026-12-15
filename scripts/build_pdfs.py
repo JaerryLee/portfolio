@@ -149,7 +149,7 @@ def resume():
 
     end = label(left, 58, "이정재", 28, ink, bold=True)
     label(end + 16, 57, "백엔드·AI 엔지니어", 16, body, medium=True)
-    web_button(right, 54, "웹 포트폴리오 보기", WEB, right=True, color=body)
+    web_button(right, 54, "웹 포트폴리오", WEB, right=True, color=body)
     x = label(left, 88, MAIL, 11.6, muted, link="mailto:" + MAIL)
     x = label(x + 13, 88, "·", 12, muted) + 13
     label(x, 88, "github.com/JaerryLee", 11.6, muted, link="https://github.com/JaerryLee")
@@ -219,8 +219,8 @@ def introduction():
         for text in section["paragraphs"]:
             y = paragraph(y + 32, text["ko"])
     assert y < 718, f"Personal statement overlaps links at {y:.1f}"
-    web_button(L, 754, "웹 포트폴리오 보기", WEB)
-    web_button(R, 754, "웹에서 자기소개서 읽기", WEB + "#about", right=True)
+    web_button(L, 754, "웹 포트폴리오", WEB)
+    web_button(R, 754, "웹 자기소개서", WEB + "#about", right=True)
     doc.showPage()
     doc.save()
 
