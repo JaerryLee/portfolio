@@ -147,7 +147,7 @@ def resume():
         return bullets(y + 21, *sentences)
 
     end = label(left, 64, "이정재", 28, ink, bold=True)
-    label(end + 16, 63, "AI 백엔드 엔지니어", 16, body, medium=True)
+    label(end + 16, 63, "백엔드·AI 엔지니어", 16, body, medium=True)
     web_button(right, 60, "웹 포트폴리오 보기", WEB, right=True, color=body)
     x = label(left, 91, MAIL, 11.6, muted, link="mailto:" + MAIL)
     x = label(x + 13, 91, "·", 12, muted) + 13
@@ -170,7 +170,7 @@ def resume():
     )
     y = project(
         y + 29, "agp-note", "사내 회의록 앱 단독 개발",
-        "오픈소스 음성 인식 모델을 비교하고 화자별로 발언을 기록하는 기능을 구현했습니다.",
+        "Rust로 음성 처리 기능을 구현하고 Whisper 등 오픈소스 음성 인식 모델을 비교했습니다.",
         "회의 요약에서 원래 발언을 확인한 뒤 Jira에 업무를 등록할 수 있도록 했습니다.",
     )
 
@@ -182,16 +182,16 @@ def resume():
     )
 
     y += 43
-    heading(y, "주요 기술")
+    heading(y, "기술 스택")
     y += 31
-    for area, skills in [
-        ("웹 개발", "Python(FastAPI), TypeScript(React)"),
-        ("AI 응용", "LLM 에이전트, 문서 검색, 음성 인식 및 요약"),
-        ("데이터", "PostgreSQL, MongoDB, Redis"),
-        ("인프라·배포", "AWS, Docker, Kubernetes, CI/CD"),
+    for area, technologies in [
+        ("언어·백엔드", ("Python", "Rust", "FastAPI", "Celery")),
+        ("AI·검색", ("Pydantic AI", "MCP", "pgvector", "Whisper")),
+        ("데이터·메시징", ("PostgreSQL", "MongoDB", "Redis", "NATS")),
+        ("인프라·배포", ("AWS", "Docker", "Kubernetes", "Argo CD")),
     ]:
         label(left, y, area, 12.2, ink, medium=True)
-        label(left + 100, y, skills, 12.4, body)
+        label(left + 100, y, "  ·  ".join(technologies), 12.4, body)
         y += 22
 
     y += 21
