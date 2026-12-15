@@ -245,17 +245,26 @@ function Campus() {
 
 function About() {
   return (
-    <article className="reading about">
-      <a href="#top" className="back">
-        <Icon name="left" />
-        {ko ? '포트폴리오' : 'Portfolio'}
-      </a>
-      <p className="eyebrow">{ko ? '자기소개서' : 'About me'}</p>
-      <div className="about-heading">
-        <div>
-          <h1>{name}</h1>
-          <p className="scope">AI / Backend Engineer</p>
-        </div>
+    <article className="reading about" aria-labelledby="about-title">
+      <header>
+        <p className="eyebrow">{ko ? '자기소개서' : 'About me'}</p>
+        <h1 id="about-title">{name}</h1>
+        <p className="scope">AI / Backend Engineer</p>
+      </header>
+      <p className="lead">{introduction.lead[locale]}</p>
+      <p className="about-profile">{introduction.profile[locale]}</p>
+      {introduction.sections.map((part) => (
+        <section key={part.title.en}>
+          <h2>{part.title[locale]}</h2>
+          {part.paragraphs.map((paragraph) => (
+            <p key={paragraph.en}>{paragraph[locale]}</p>
+          ))}
+        </section>
+      ))}
+      <div className="downloads">
+        <a href="#top">
+          {ko ? '포트폴리오 보기' : 'View portfolio'} <Icon name="right" />
+        </a>
         <a
           href={base + 'downloads/introduction.pdf'}
           download="이정재_자기소개서.pdf"
@@ -265,21 +274,6 @@ function About() {
           {ko ? '자기소개서 PDF' : 'Statement PDF (KO)'}
         </a>
       </div>
-      <p className="lead">{introduction.lead[locale]}</p>
-      <p className="about-profile">{introduction.profile[locale]}</p>
-      {introduction.sections.map((part) => (
-        <section key={part.title.en}>
-          <h2>{part.title[locale]}</h2>
-          <p>{part.body[locale]}</p>
-          <div className="resources">
-            <a href={'#project/' + part.project}>
-              {projects.find((project) => project.id === part.project)?.title}
-              {ko ? ' 상세 보기' : ' case study'} <Icon name="right" />
-            </a>
-          </div>
-        </section>
-      ))}
-      <Downloads />
     </article>
   )
 }

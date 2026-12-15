@@ -68,9 +68,8 @@ def render(page):
             }
             for (const group of root.querySelectorAll('.downloads')) {
                 group.replaceChildren(webButton('웹 포트폴리오 보기'))
+                if (group.closest('.about')) group.append(webButton('웹에서 자기소개서 읽기', location.hash))
             }
-            const statement = root.querySelector('.about-heading a[download]')
-            if (statement) statement.replaceWith(webButton('웹에서 읽기', location.hash))
             if (root.querySelector('a[download]')) throw new Error('Unexpected download in web export')
             const back = root.querySelector('.case .back, .campus .back')
             if (back) {

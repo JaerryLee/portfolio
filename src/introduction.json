@@ -1,45 +1,60 @@
 {
   "lead": {
-    "ko": "AI 서비스를 설계할 때는 사용자의 다음 행동부터 살핍니다.",
-    "en": "I design AI services around what people need to do next."
+    "ko": "기술을 통해 사람들이 일하는 방식을 개선하는 데 관심이 있습니다.",
+    "en": "I’m interested in how technology can improve the way people work."
   },
   "profile": {
-    "ko": "NC AI에서 지식 관리와 이미지 생성 서비스의 백엔드를 개발했습니다. 사용자가 결과의 근거를 직접 확인하고, 오류가 생겨도 이미 마친 일을 반복하지 않도록 하는 데 집중했습니다.",
-    "en": "At NC AI, I built backends for knowledge management and image generation. I focused on helping people verify the results they receive and keep the work they’ve finished when something goes wrong."
+    "ko": "고려대학교에서 수학을 전공하며 소프트웨어벤처 융합전공을 이수했습니다. NC AI에서는 지식 관리와 이미지 생성 서비스, 업무 자동화 플랫폼의 백엔드를 개발했습니다.",
+    "en": "I studied mathematics and completed an interdisciplinary major in Software Venture at Korea University. At NC AI, I built backend services for knowledge management, image generation and workflow automation."
   },
   "sections": [
     {
       "title": {
-        "ko": "답변의 근거를 확인할 때",
-        "en": "Checking the source of an answer"
+        "ko": "문제를 바라보는 관점",
+        "en": "How I approach a problem"
       },
-      "body": {
-        "ko": "Dainos Wiki는 Andrej Karpathy가 제안한 LLM Wiki를 바탕으로 팀과 함께 개발한 지식 관리 서비스입니다. 저는 중단된 문서 수집을 복구하고 인용의 정확성을 검증하는 기능을 맡았습니다. 예를 들어 공지의 마감일이 바뀌면 링크가 유효해도 답변에 적힌 날짜는 틀릴 수 있습니다. 그래서 인용한 문장과 날짜를 원문과 대조하고, 검증에 실패한 출처만 제외하도록 구현했습니다.",
-        "en": "My team built Dainos Wiki around Andrej Karpathy’s LLM Wiki concept. I worked on recovering interrupted document imports and verifying citations. If a deadline changes after a notice is retrieved, the link may still work even though the answer gives the wrong date. I built checks that compare quotations and dates against the source and remove only the citations that fail."
-      },
-      "project": "agp-wiki"
+      "paragraphs": [
+        {
+          "ko": "수학을 공부하며 문제를 풀기에 앞서 주어진 조건을 살피고, 당연하게 여긴 가정을 다시 확인하는 습관을 길렀습니다. 개발할 때도 사용자가 무엇을 하려는지, 어느 지점에서 어려움을 겪는지부터 살핍니다.",
+          "en": "Studying mathematics taught me to examine the conditions of a problem and question my assumptions before trying to solve it. In software development, I start by looking at what someone is trying to accomplish and where they get stuck."
+        },
+        {
+          "ko": "배너 제작 서비스를 개발할 때는 오류가 발생하면 사용자가 어디서부터 다시 시작해야 하는지 고민했습니다. 완성한 시안은 그대로 두고 문제가 생긴 미리보기만 다시 만들 수 있도록 했습니다.",
+          "en": "When I worked on a banner design service, I considered how much of a designer’s work was already complete when an error occurred. If the service failed to generate a preview, the designer could keep the finished banner and retry just the preview."
+        }
+      ]
     },
     {
       "title": {
-        "ko": "작업 도중 오류가 발생했을 때",
-        "en": "Recovering from a failed step"
+        "ko": "스스로 과제를 찾고 실행하는 태도",
+        "en": "Taking the initiative"
       },
-      "body": {
-        "ko": "VAETKI Commerce의 AI 배너 생성·편집 백엔드를 개발하면서 실패한 작업을 어디서부터 다시 시작할지 고민했습니다. 배너를 저장한 뒤 썸네일 생성에 실패한 경우, 전체 작업을 재시도하면 이미 완성한 배너까지 다시 생성됩니다. 이를 방지하기 위해 각 단계의 상태를 따로 기록하고, 저장된 시안을 유지한 채 썸네일만 다시 만들 수 있도록 설계했습니다.",
-        "en": "I built the backend for generating and editing AI banners in VAETKI Commerce. One decision I had to make was where a retry should start. If thumbnail generation failed after the banner was saved, retrying the whole job would generate a new banner. I tracked each stage separately so the system could retry the thumbnail while preserving the finished design."
-      },
-      "project": "vaetki"
+      "paragraphs": [
+        {
+          "ko": "회의가 끝나면 결정 사항을 정리하고 같은 내용을 여러 업무 도구에 옮겨 적는 일이 반복됐습니다. 이 수고를 줄이기 위해 본 업무와 병행하며 약 4주간 사내 회의록 앱 AGP Note를 단독으로 개발했습니다.",
+          "en": "After meetings, I found myself writing up decisions and copying the same information into several tools. To make that process easier, I spent about four weeks building a meeting notes app called AGP Note on my own alongside my regular work at NC AI."
+        },
+        {
+          "ko": "여러 오픈소스 음성 인식 모델을 직접 비교하며 화자별로 발언을 기록하는 방법을 실험했습니다. 동료들이 요약의 근거가 된 발언을 확인하고, 평소 쓰는 업무 도구에 회의록과 할 일을 바로 등록할 수 있도록 했습니다.",
+          "en": "I compared open-source speech recognition models and experimented with ways to identify who said what. I designed the app so colleagues could check the remarks behind a summary, then publish minutes and create tasks in the tools they already used."
+        }
+      ]
     },
     {
       "title": {
-        "ko": "회의 결과를 업무로 옮길 때",
-        "en": "Turning meeting decisions into tasks"
+        "ko": "경험을 기록하고 나누는 이유",
+        "en": "Why I share what I learn"
       },
-      "body": {
-        "ko": "회의가 끝날 때마다 결정 사항과 할 일을 여러 도구에 옮겨 적는 수고를 줄이고 싶었습니다. 사내 프로젝트로 AGP Note를 단독 개발하며 여러 음성 인식 모델을 비교했습니다. 회의 음성을 화자별로 전사한 뒤 요약본을 회의록으로 자동 저장하도록 구현했습니다. 사용자는 검토한 회의록을 Confluence에 게시하고 필요한 항목만 골라 Jira에 등록할 수 있습니다. 동료들이 평소 쓰는 AI 도구에서도 같은 작업을 할 수 있도록 MCP로 연동했습니다.",
-        "en": "I wanted to cut down on the work of turning meeting decisions into notes and tasks. I built AGP Note as a solo internal project and compared several speech recognition models. The app transcribes recordings by speaker and automatically saves a summary as meeting minutes. Users can publish reviewed notes to Confluence and create Jira issues for selected action items. I also exposed these features through MCP so colleagues could use them from the AI tools they already work with."
-      },
-      "project": "agp-note"
+      "paragraphs": [
+        {
+          "ko": "기술 블로그에 글을 쓸 때는 어떤 문제를 만났고, 여러 방법 가운데 한 가지를 선택한 이유가 무엇인지 기록합니다. 비슷한 문제를 마주한 동료가 자신의 상황에 맞는 해법을 찾는 데 도움이 되기를 바랍니다.",
+          "en": "On my engineering blog, I describe the problems I encountered and explain the reasoning behind my decisions. I want colleagues facing similar problems to be able to judge which ideas might work in their own circumstances."
+        },
+        {
+          "ko": "앞으로도 백엔드와 AI 분야의 전문성을 쌓아 동료들이 반복적인 업무에 들이는 시간을 줄이고 싶습니다. 각자의 경험과 판단이 필요한 일에 더 집중할 수 있도록 돕는 엔지니어가 되겠습니다.",
+          "en": "As I deepen my expertise in backend engineering and AI, I want to build tools that give colleagues more time for the work that calls for their experience and judgment."
+        }
+      ]
     }
   ]
 }

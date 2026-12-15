@@ -16,7 +16,6 @@ OUT = ROOT / "public" / "downloads"
 OUT.mkdir(exist_ok=True)
 WEB = "https://jaerrylee.github.io/portfolio/"
 MAIL = "jerrylee1516@gmail.com"
-BLOG = "https://jaerrylee.github.io/"
 INK, TEXT, MUTED = "#101e39", "#263852", "#50617a"
 BLUE, LINE = "#174eda", "#dbe3ee"
 W, H = A4
@@ -54,7 +53,8 @@ def label(x, y, value, size=11, color=TEXT, bold=False, right=False, link=None, 
     return start + width
 
 
-def paragraph(y, value, x=L, end=R, size=11.2, leading=17, limit=2):
+def paragraph(y, value, x=L, end=R, size=12, limit=3):
+    leading = size * 1.9
     words, lines = value.split(), [""]
     for word in words:
         line = (lines[-1] + " " + word).strip()
@@ -69,6 +69,7 @@ def paragraph(y, value, x=L, end=R, size=11.2, leading=17, limit=2):
             lines[-2], lines[-1] = before, word+" "+lines[-1]
     for i, line in enumerate(lines):
         label(x, y+leading*i, line, size)
+    return y + leading * (len(lines) - 1)
 
 
 def rule(y, color=LINE):
@@ -210,17 +211,16 @@ def introduction():
     frame("AI / BACKEND ENGINEER     •     자기소개서", 1, 1)
     identity()
     label(L, 143, intro["lead"]["ko"], 14, INK, bold=True)
-    paragraph(172, intro["profile"]["ko"], size=12, leading=20.5, limit=2)
+    y = paragraph(172, intro["profile"]["ko"], limit=2)
     assert len(intro["sections"]) == 3
-    for i, section in enumerate(intro["sections"]):
-        y = 240 + i*168
-        slug = section["project"]
+    for section in intro["sections"]:
+        y += 48
         label(L, y, section["title"]["ko"], 15, INK, True)
-        label(R, y, PROJECTS[slug]+"  ↗", 10.5, BLUE, True, True, WEB+"#project/"+slug)
-        rule(y+12)
-        paragraph(y+39, section["body"]["ko"], size=12, leading=20.5, limit=5)
-    web_button(L, 754, "웹에서 자기소개서 읽기", WEB + "#about")
-    label(R, 754, "기술 블로그  ↗", 11, BLUE, True, True, BLOG)
+        for text in section["paragraphs"]:
+            y = paragraph(y + 32, text["ko"])
+    assert y < 718, f"Personal statement overlaps links at {y:.1f}"
+    web_button(L, 754, "웹 포트폴리오 보기", WEB)
+    web_button(R, 754, "웹에서 자기소개서 읽기", WEB + "#about", right=True)
     doc.showPage()
     doc.save()
 
