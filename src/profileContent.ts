@@ -23,12 +23,12 @@ export const background = [
     period: '2023.06 – 2023.08',
     details: [
       copy(
-        '모의 프로젝트에서 Terraform으로 인프라 구성을 자동화했습니다.',
-        'I automated infrastructure setup with Terraform in a simulated project.',
+        'Terraform을 활용해 클라우드 인프라 구성 자동화 PoC를 수행했습니다.',
+        'I built a proof of concept for automating cloud infrastructure provisioning with Terraform.',
       ),
       copy(
-        'AWS DMS·RDS로 데이터베이스 이전을 실습하고 데이터 복제와 정합성, 모니터링 구성을 검증했습니다.',
-        'I tested a database migration with AWS DMS and RDS and checked replication, consistency and monitoring.',
+        'AWS DMS와 Amazon RDS를 활용한 데이터 이전 PoC에서 데이터 복제와 정합성, 모니터링 구성을 검증했습니다.',
+        'In a migration proof of concept using AWS DMS and Amazon RDS, I verified replication, data consistency and monitoring.',
       ),
     ],
   },

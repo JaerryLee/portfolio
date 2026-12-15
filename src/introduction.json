@@ -1,39 +1,43 @@
 {
   "lead": {
-    "ko": "AI가 만든 결과를 사람이 직접 확인하고 고쳐 쓸 수 있도록 백엔드를 설계합니다.",
-    "en": "I design backends around what people do with AI output, from checking and correcting it to using it in their next task."
+    "ko": "AI 서비스를 설계할 때는 사용자의 다음 행동부터 살핍니다.",
+    "en": "I design AI services around what people need to do next."
+  },
+  "profile": {
+    "ko": "NC AI에서 지식 관리와 이미지 생성 서비스의 백엔드를 개발했습니다. 사용자가 결과의 근거를 직접 확인하고, 오류가 생겨도 이미 마친 일을 반복하지 않도록 하는 데 집중했습니다.",
+    "en": "At NC AI, I built backends for knowledge management and image generation. I focused on helping people verify the results they receive and keep the work they’ve finished when something goes wrong."
   },
   "sections": [
     {
       "title": {
-        "ko": "완성된 배너를 다시 만들 필요가 있을까요?",
-        "en": "Should a finished banner need to be generated again?"
+        "ko": "답변의 근거를 확인할 때",
+        "en": "Checking the source of an answer"
       },
       "body": {
-        "ko": "NC AI에서 VAETKI Commerce의 배너 백엔드를 맡으며 작업을 언제 성공으로 볼지 고민했습니다. 이미 배너를 저장했는데 썸네일 생성 오류만 보고 사용자가 처음부터 다시 시작할 수도 있었습니다. 저는 시안 저장과 후속 작업의 상태를 나누고, 새 이미지가 정상적으로 저장된 뒤에만 기존 이미지 경로를 교체했습니다. 그 결과 사용자는 완성된 시안을 그대로 두고 실패한 단계만 다시 실행할 수 있었습니다.",
-        "en": "While building the banner backend for VAETKI Commerce at NC AI, I had to decide when a job was complete. If a thumbnail failed after the banner was saved, a single error message could lead someone to generate the same banner again. I tracked each stage separately and switched the image reference only after saving its replacement. Users could keep the finished design and retry just the step that failed."
-      },
-      "project": "vaetki"
-    },
-    {
-      "title": {
-        "ko": "답변에서 출처를 열어 보는 순간",
-        "en": "When a reader opens a citation"
-      },
-      "body": {
-        "ko": "Dainos Wiki에서는 사용자가 답변 속 링크를 눌렀을 때를 생각했습니다. 검색한 뒤 공지의 마감일이 바뀌었다면 파일이 열려도 답변에 쓰인 날짜를 확인할 수 없습니다. 저는 팀이 개발한 검색 기능에 원문과 사본의 해시를 비교하고 인용한 문장과 날짜·시간을 대조하는 절차를 추가했습니다. 한 파일이 바뀌어도 나머지 출처는 확인할 수 있도록 검증에 실패한 링크만 제외했습니다.",
-        "en": "On Dainos Wiki, I thought about the moment someone follows a citation. If a deadline changes after retrieval, the file can still open even though it no longer supports the date in the answer. After the team’s retrieval step, I compared hashes of the source and its copy and checked the quoted text, date and time. A changed file invalidated only the affected links, keeping other sources available to the reader."
+        "ko": "Dainos Wiki는 Andrej Karpathy가 제안한 LLM Wiki를 바탕으로 팀과 함께 개발한 지식 관리 서비스입니다. 저는 중단된 문서 수집을 복구하고 인용의 정확성을 검증하는 기능을 맡았습니다. 예를 들어 공지의 마감일이 바뀌면 링크가 유효해도 답변에 적힌 날짜는 틀릴 수 있습니다. 그래서 인용한 문장과 날짜를 원문과 대조하고, 검증에 실패한 출처만 제외하도록 구현했습니다.",
+        "en": "My team built Dainos Wiki around Andrej Karpathy’s LLM Wiki concept. I worked on recovering interrupted document imports and verifying citations. If a deadline changes after a notice is retrieved, the link may still work even though the answer gives the wrong date. I built checks that compare quotations and dates against the source and remove only the citations that fail."
       },
       "project": "agp-wiki"
     },
     {
       "title": {
-        "ko": "사람이 고친 한 줄을 지키는 일",
-        "en": "Preserving the line someone took the time to correct"
+        "ko": "작업 도중 오류가 발생했을 때",
+        "en": "Recovering from a failed step"
       },
       "body": {
-        "ko": "사내 사이드 프로젝트로 회의록 앱 AGP Note를 혼자 만들었습니다. 참석자가 일일이 고친 화자 이름이 분석 한 번으로 사라져서는 안 된다고 생각했습니다. 전사 원본과 교정본을 따로 보관하고, 요약에서 해당 발언으로 돌아가 앞뒤 대화를 살펴볼 수 있게 했습니다. Confluence나 Jira에 게시하기 직전에는 사용자가 검토한 내용과 보낼 내용이 여전히 같은지 확인했습니다. 앞으로도 사람이 들인 수고를 지키고, 안심하고 다음 결정을 내릴 수 있는 도구를 만들고 싶습니다.",
-        "en": "When I built AGP Note as a solo internal project, I wanted a speaker name corrected by a participant to survive another analysis run. I kept the original transcript and corrections separate and linked summaries back to the surrounding conversation. Before posting to Confluence or Jira, the app checks that the content still matches what the user reviewed. I want to keep building tools that preserve the effort people put into their work and help them make the next decision with confidence."
+        "ko": "VAETKI Commerce의 AI 배너 생성·편집 백엔드를 개발하면서 실패한 작업을 어디서부터 다시 시작할지 고민했습니다. 배너를 저장한 뒤 썸네일 생성에 실패한 경우, 전체 작업을 재시도하면 이미 완성한 배너까지 다시 생성됩니다. 이를 방지하기 위해 각 단계의 상태를 따로 기록하고, 저장된 시안을 유지한 채 썸네일만 다시 만들 수 있도록 설계했습니다.",
+        "en": "I built the backend for generating and editing AI banners in VAETKI Commerce. One decision I had to make was where a retry should start. If thumbnail generation failed after the banner was saved, retrying the whole job would generate a new banner. I tracked each stage separately so the system could retry the thumbnail while preserving the finished design."
+      },
+      "project": "vaetki"
+    },
+    {
+      "title": {
+        "ko": "회의 결과를 업무로 옮길 때",
+        "en": "Turning meeting decisions into tasks"
+      },
+      "body": {
+        "ko": "회의가 끝날 때마다 결정 사항과 할 일을 여러 도구에 옮겨 적는 수고를 줄이고 싶었습니다. 사내 프로젝트로 AGP Note를 단독 개발하며 여러 음성 인식 모델을 비교했습니다. 회의 음성을 화자별로 전사한 뒤 요약본을 회의록으로 자동 저장하도록 구현했습니다. 사용자는 검토한 회의록을 Confluence에 게시하고 필요한 항목만 골라 Jira에 등록할 수 있습니다. 동료들이 평소 쓰는 AI 도구에서도 같은 작업을 할 수 있도록 MCP로 연동했습니다.",
+        "en": "I wanted to cut down on the work of turning meeting decisions into notes and tasks. I built AGP Note as a solo internal project and compared several speech recognition models. The app transcribes recordings by speaker and automatically saves a summary as meeting minutes. Users can publish reviewed notes to Confluence and create Jira issues for selected action items. I also exposed these features through MCP so colleagues could use them from the AI tools they already work with."
       },
       "project": "agp-note"
     }

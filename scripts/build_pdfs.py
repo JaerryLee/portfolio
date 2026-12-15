@@ -205,15 +205,16 @@ def introduction():
     doc = document("introduction", "자기소개서")
     frame("AI / BACKEND ENGINEER     •     자기소개서", 1, 1)
     identity()
-    paragraph(148, intro["lead"]["ko"], size=13.5, limit=1)
+    label(L, 143, intro["lead"]["ko"], 14, INK, bold=True)
+    paragraph(172, intro["profile"]["ko"], size=12, leading=20.5, limit=2)
     assert len(intro["sections"]) == 3
     for i, section in enumerate(intro["sections"]):
-        y = 203 + i*186
+        y = 240 + i*168
         slug = section["project"]
         label(L, y, section["title"]["ko"], 15, INK, True)
         label(R, y, PROJECTS[slug]+"  ↗", 10.5, BLUE, True, True, WEB+"#project/"+slug)
         rule(y+12)
-        paragraph(y+39, section["body"]["ko"], size=12, leading=20.5, limit=6)
+        paragraph(y+39, section["body"]["ko"], size=12, leading=20.5, limit=5)
     web_button(L, 754, "웹에서 자기소개서 읽기", WEB + "#about")
     label(R, 754, "기술 블로그  ↗", 11, BLUE, True, True, BLOG)
     doc.showPage()

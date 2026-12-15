@@ -11,6 +11,8 @@ nav { gap:32px }
 nav a, .social a, footer a, .back, .next a, .resources a { gap:7px; min-height:44px; font-size:15px; font-weight:550; color:var(--text); transition:color .18s }
 nav a svg { width:15px; height:15px }
 nav a:first-child { gap:4px }
+nav a[aria-current="page"] { color:var(--blue); font-weight:650 }
+nav a[aria-current="page"] svg { display:none }
 .lang { position:relative; padding-left:28px; gap:5px }
 .lang svg { width:17px; height:17px }
 .lang::before { position:absolute; content:""; left:0; height:15px; width:1px; background:var(--line) }
@@ -92,6 +94,8 @@ figcaption { margin-top:7px; font-size:13px; text-align:center; color:var(--mute
 .about-heading { display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap }
 .about-heading a { display:inline-flex; align-items:center; gap:8px; min-height:46px; font-size:15px; font-weight:620; padding:0 16px; background:var(--blue); color:white; border-radius:10px }
 .about-heading a:hover { background:#1244c8 }
+.about .lead { color:var(--ink); text-wrap:balance }
+.about-profile { margin-top:12px }
 .about .resources { margin-top:5px }
 .about .downloads { margin-top:44px }
 .campus { max-width:890px }

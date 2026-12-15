@@ -266,6 +266,7 @@ function About() {
         </a>
       </div>
       <p className="lead">{introduction.lead[locale]}</p>
+      <p className="about-profile">{introduction.profile[locale]}</p>
       {introduction.sections.map((part) => (
         <section key={part.title.en}>
           <h2>{part.title[locale]}</h2>
@@ -341,7 +342,7 @@ function App() {
             Jungjae Lee
           </a>
           <nav aria-label={ko ? '주요 메뉴' : 'Main navigation'}>
-            <a href="#about" {...newTab}>
+            <a href="#about" {...(isAbout ? { 'aria-current': 'page' as const } : newTab)}>
               {ko ? '자기소개서' : 'About'} <Icon name="external" />
             </a>
             {sectionLinks.map(([anchor, title, short]) => (
