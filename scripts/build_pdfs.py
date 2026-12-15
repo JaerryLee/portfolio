@@ -134,77 +134,54 @@ def resume():
         assert end + 14 < right - pdfmetrics.stringWidth(dates, "Regular", 11.3)
         label(right, y, dates, 11.3, muted, right=True)
 
-    def bullets(y, *sentences, link=None):
-        for i, sentence in enumerate(sentences):
-            label(left, y + i * 20, "•", 11, muted)
-            end = label(left + 13, y + i * 20, sentence, 12.4, body, link=link)
-            assert end <= right, sentence
-        return y + (len(sentences) - 1) * 20
+    def detail(y, sentence, link=None):
+        end = label(left + 14, y, sentence, 12.4, body, link=link)
+        assert end <= right, sentence
 
-    def project(y, slug, scope, *sentences):
-        end = label(left, y, scope, 12.8, ink, bold=True)
-        label(end + 10, y, PROJECTS[slug], 12, muted, link=WEB + "#project/" + slug)
-        return bullets(y + 21, *sentences)
+    def project(y, slug, scope, summary):
+        end = label(left + 14, y, PROJECTS[slug], 13, ink, bold=True, link=WEB + "#project/" + slug)
+        label(end + 12, y, scope, 12, muted, medium=True)
+        detail(y + 26, summary)
 
     end = label(left, 64, "이정재", 28, ink, bold=True)
     label(end + 16, 63, "백엔드·AI 엔지니어", 16, body, medium=True)
     web_button(right, 60, "웹 포트폴리오 보기", WEB, right=True, color=body)
-    x = label(left, 91, MAIL, 11.6, muted, link="mailto:" + MAIL)
-    x = label(x + 13, 91, "·", 12, muted) + 13
-    label(x, 91, "github.com/JaerryLee", 11.6, muted, link="https://github.com/JaerryLee")
+    x = label(left, 95, MAIL, 11.6, muted, link="mailto:" + MAIL)
+    x = label(x + 13, 95, "·", 12, muted) + 13
+    label(x, 95, "github.com/JaerryLee", 11.6, muted, link="https://github.com/JaerryLee")
     # Keep the address legible on paper, too.
-    label(right, 91, "jaerrylee.github.io/portfolio/", 11.6, muted, right=True, link=WEB)
+    label(right, 95, "jaerrylee.github.io/portfolio/", 11.6, muted, right=True, link=WEB)
 
-    heading(130, "경력")
-    entry(161, "NC AI", "AI Platform Engineer  ·  Agent Platform Team  ·  계약직", "2026.02 - 2026.11")
-    y = project(
-        190, "agp-wiki", "문서 수집 및 출처 검증",
-        "문서별 처리 이력을 바탕으로 중단된 지점부터 수집을 재개하는 기능을 구현했습니다.",
-        "AI가 인용한 문장과 날짜를 원문과 대조해 근거를 확인할 수 없는 링크만 제외했습니다.",
-    )
-    y = project(
-        y + 29, "vaetki", "AI 배너 서비스 백엔드 개발",
-        "FastAPI로 배너 생성·편집 API를 개발하고 Celery로 이미지 생성을 비동기 처리했습니다.",
-        "시안 저장과 썸네일 생성 상태를 따로 기록해 실패한 단계만 재시도할 수 있게 했습니다.",
-        "Jenkins와 Argo CD로 개발 환경과 릴리스 후보 환경의 배포를 자동화했습니다.",
-    )
-    y = project(
-        y + 29, "agp-note", "사내 회의록 앱 단독 개발",
-        "Rust로 음성 처리 기능을 구현하고 Whisper 등 오픈소스 음성 인식 모델을 비교했습니다.",
-        "회의 요약에서 원래 발언을 확인한 뒤 Jira에 업무를 등록할 수 있도록 했습니다.",
-    )
+    heading(137, "경력")
+    entry(172, "NC AI", "AI Platform Engineer  ·  계약직", "2026.02 - 2026.11")
+    project(206, "agp-wiki", "문서 검색",
+            "중단된 문서 수집을 재개하고 AI 답변의 출처를 검증하는 기능을 개발했습니다.")
+    project(267, "vaetki", "AI 배너 서비스",
+            "배너 생성·편집 API를 개발하고 실패한 단계만 재시도하도록 설계했습니다.")
+    project(328, "agp-note", "사내 회의록 앱 단독 개발",
+            "Rust로 음성 처리를 구현하고 회의 요약에서 Jira 업무를 등록할 수 있게 했습니다.")
 
-    entry(y + 37, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
-    y = bullets(
-        y + 62,
-        "모의 프로젝트에서 Terraform으로 인프라 구성을 자동화했습니다.",
-        "AWS DMS로 데이터를 이전하는 실습에서 원본과 복제본이 일치하는지 검증했습니다.",
-    )
+    entry(396, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
+    detail(424, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
 
-    y += 43
-    heading(y, "기술 스택")
-    y += 31
-    for area, technologies in [
+    heading(472, "기술 스택")
+    skills = [
         ("언어·백엔드", ("Python", "Rust", "FastAPI", "Celery")),
         ("LLM·에이전트", ("LangChain", "LangGraph", "LiteLLM", "MCP")),
         ("데이터·메시징", ("PostgreSQL (pgvector)", "MongoDB", "Redis", "NATS")),
         ("인프라·운영", ("AWS", "Docker", "Kubernetes", "OpenTelemetry")),
-    ]:
+    ]
+    for index, (area, technologies) in enumerate(skills):
+        y = 508 + 30 * index
+        assert y <= 610, "Leave space for education below the skills"
         label(left, y, area, 12.2, ink, medium=True)
         label(left + 100, y, "  ·  ".join(technologies), 12.4, body)
-        y += 22
 
-    y += 21
-    heading(y, "학력 · 활동 · 자격")
-    entry(y + 32, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
-    entry(y + 67, "GDGoC 고려대학교", "백엔드·AI 운영진", "2022년 하반기 - 2025.08")
-    y = bullets(
-        y + 91,
-        "실시간 음성 코칭 서비스 Rendi의 백엔드를 개발해 NE:XT CONTEST에서 금상을 받았습니다.",
-        link=WEB + "#campus",
-    )
-    assert y + 38 < H - 45, "Resume exceeds the bottom margin"
-    entry(y + 38, "AWS Certified AI Practitioner", None, "2026.09 취득")
+    heading(645, "학력 · 활동 · 자격")
+    entry(681, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
+    entry(719, "GDGoC 고려대학교", "백엔드·AI 운영진", "2022년 하반기 - 2025.08")
+    detail(747, "음성 코칭 서비스 Rendi 백엔드 개발  ·  NE:XT CONTEST 금상", link=WEB + "#campus")
+    entry(787, "AWS Certified AI Practitioner", None, "2026.09 취득")
     doc.showPage()
     doc.save()
 
