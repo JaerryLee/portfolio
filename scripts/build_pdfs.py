@@ -104,79 +104,97 @@ def identity():
 def resume():
     global doc
     doc = document("resume", "이력서")
+    ink, body, muted = "#171a20", "#24272d", "#49515c"
+    left, right = L + 6, R - 6
 
-    def section(y, title):
-        label(L, y, title, 16.5, INK, True)
-        rule(y + 10, "#aab9cd")
+    def heading(y, title):
+        end = label(left, y, title, 17, ink, bold=True)
+        doc.setStrokeColor(HexColor("#aeb5be"))
+        doc.setLineWidth(0.65)
+        doc.line(end + 13, H - y + 6, right, H - y + 6)
 
     def entry(y, title, role, dates):
-        end = label(L, y, title, 13.5, INK, True)
-        end = label(end + 12, y, role, 11.3, TEXT, medium=True)
-        assert end + 12 < R - pdfmetrics.stringWidth(dates, "Regular", 10.8)
-        label(R, y, dates, 10.8, MUTED, right=True)
+        end = label(left, y, title, 14.5, ink, bold=True)
+        if role:
+            end = label(end + 12, y, role, 11.8, body, medium=True)
+        assert end + 14 < right - pdfmetrics.stringWidth(dates, "Regular", 11.3)
+        label(right, y, dates, 11.3, muted, right=True)
 
-    def project(y, slug, first, second):
-        label(L, y, PROJECTS[slug], 12.2, BLUE, True, link=WEB + "#project/" + slug)
-        label(L, y + 19, first, 11.5)
-        label(L, y + 37, second, 11.5)
+    def bullets(y, *sentences, link=None):
+        for i, sentence in enumerate(sentences):
+            label(left, y + i * 20, "•", 11, muted)
+            end = label(left + 13, y + i * 20, sentence, 12.4, body, link=link)
+            assert end <= right, sentence
+        return y + (len(sentences) - 1) * 20
 
-    # Keep the address visible when the document is printed.
-    label(L, 66, "이정재", 32, INK, True)
-    label(L, 91, "AI / Backend Engineer", 15.5, BLUE, True)
-    label(R, 49, MAIL, 11.3, TEXT, right=True, link="mailto:" + MAIL)
-    label(R, 70, "jaerrylee.github.io/portfolio/", 11.3, BLUE, right=True, link=WEB, medium=True)
-    x = R
-    for title, url in reversed([
-        ("GitHub", "https://github.com/JaerryLee"),
-        ("LinkedIn", "https://www.linkedin.com/in/jerrylee1516/"),
-        ("기술 블로그", BLOG),
-        ("자기소개서", WEB + "#about"),
-    ]):
-        label(x, 91, title, 10.6, MUTED, right=True, link=url, medium=True)
-        x -= pdfmetrics.stringWidth(title, "Medium", 10.6) + 14
+    def project(y, slug, scope, *sentences):
+        end = label(left, y, scope, 12.8, ink, bold=True)
+        label(end + 10, y, PROJECTS[slug], 12, muted, link=WEB + "#project/" + slug)
+        return bullets(y + 21, *sentences)
 
-    label(L, 125, "NC AI에서 문서 검색 도구와 이미지 생성 서비스의 백엔드를 개발했습니다.", 12, TEXT)
-    label(L, 145, "사용자가 AI 답변의 근거를 직접 확인하고, 작업이 중단돼도 이어서 진행할 수 있도록 설계합니다.", 12, TEXT)
+    end = label(left, 64, "이정재", 28, ink, bold=True)
+    label(end + 16, 63, "AI 백엔드 엔지니어", 16, body, medium=True)
+    # These links are also readable on a printed copy.
+    x = left
+    for text, url in [
+        (MAIL, "mailto:" + MAIL),
+        ("github.com/JaerryLee", "https://github.com/JaerryLee"),
+        ("jaerrylee.github.io/portfolio/", WEB),
+    ]:
+        if x > left:
+            x = label(x + 13, 91, "·", 12, muted) + 13
+        x = label(x, 91, text, 11.6, muted, link=url)
 
-    section(185, "경력")
-    entry(222, "NC AI", "AI Platform Engineer  ·  Agent Platform Team  ·  계약직", "2026.02 – 2026.11")
-    project(249, "agp-wiki",
-            "문서별 처리 이력을 기록해 작업 큐가 손상돼도 중단된 지점부터 수집을 재개할 수 있게 했습니다.",
-            "원문과 사본의 해시를 비교하고 인용 문장과 날짜를 대조해 검증에 실패한 링크만 제외했습니다.")
-    project(311, "vaetki",
-            "FastAPI로 배너 생성·편집 API를 개발하고 Celery와 Redis로 이미지 생성을 비동기 처리했습니다.",
-            "썸네일 생성에 실패해도 완성된 시안을 보존하고 실패한 단계만 재시도할 수 있게 했습니다.")
+    heading(130, "경력")
+    entry(161, "NC AI", "AI Platform Engineer  ·  Agent Platform Team  ·  계약직", "2026.02 - 2026.11")
+    y = project(
+        190, "agp-wiki", "문서 수집 및 출처 검증",
+        "문서별 처리 이력을 바탕으로 중단된 지점부터 수집을 재개하는 기능을 구현했습니다.",
+        "AI가 인용한 문장과 날짜를 원문과 대조해 근거를 확인할 수 없는 링크만 제외했습니다.",
+    )
+    y = project(
+        y + 29, "vaetki", "AI 배너 서비스 백엔드 개발",
+        "FastAPI로 배너 생성·편집 API를 개발하고 Celery로 이미지 생성을 비동기 처리했습니다.",
+        "시안 저장과 썸네일 생성 상태를 따로 기록해 실패한 단계만 재시도할 수 있게 했습니다.",
+        "Jenkins와 Argo CD로 개발 환경과 릴리스 후보 환경의 배포를 자동화했습니다.",
+    )
+    y = project(
+        y + 29, "agp-note", "사내 회의록 앱 단독 개발",
+        "오픈소스 음성 인식 모델을 비교하고 화자별로 발언을 기록하는 기능을 구현했습니다.",
+        "회의 요약에서 원래 발언을 확인한 뒤 Jira에 업무를 등록할 수 있도록 했습니다.",
+    )
 
-    for i, (slug, detail) in enumerate([
-        ("agp-note", "회의 녹음부터 요약 검토와 Jira 업무 등록까지 지원하는 앱을 혼자 개발했습니다."),
-        ("dainos-finder", "계약 검토 화면과 API에서 문서 버전을 대조해 오래된 AI 판정의 반영을 막았습니다."),
-        ("dainos", "DBOS로 승인 후 작업을 재개하고 OpenTelemetry로 모델과 도구 호출을 추적했습니다."),
-    ]):
-        y = 374 + 21 * i
-        label(L, y, PROJECTS[slug], 11.3, INK, True, link=WEB + "#project/" + slug)
-        paragraph(y, detail, L + 99, size=11.2, limit=1)
+    entry(y + 37, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
+    y = bullets(
+        y + 62,
+        "모의 프로젝트에서 Terraform으로 인프라 구성을 자동화했습니다.",
+        "AWS DMS로 데이터를 이전하는 실습에서 원본과 복제본이 일치하는지 검증했습니다.",
+    )
 
-    entry(455, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 – 2023.08")
-    label(L, 476, "클라우드 아키텍처 모의 프로젝트에서 Terraform으로 인프라 구성을 자동화했습니다.", 11.5)
-    label(L, 494, "AWS DMS와 RDS로 데이터베이스를 이전하는 실습에서 데이터 정합성과 모니터링 구성을 검증했습니다.", 11.5)
+    y += 43
+    heading(y, "주요 기술")
+    y += 31
+    for area, skills in [
+        ("웹 개발", "Python(FastAPI), TypeScript(React)"),
+        ("AI 응용", "LLM 에이전트, 문서 검색, 음성 인식 및 요약"),
+        ("데이터", "PostgreSQL, MongoDB, Redis"),
+        ("인프라·배포", "AWS, Docker, Kubernetes, CI/CD"),
+    ]:
+        label(left, y, area, 12.2, ink, medium=True)
+        label(left + 100, y, skills, 12.4, body)
+        y += 22
 
-    section(534, "주요 기술")
-    for i, (name, items) in enumerate([
-        ("언어 및 프레임워크", "Python, FastAPI, TypeScript, React, Rust"),
-        ("AI 및 검색", "Pydantic AI, MCP, pgvector, SQLite FTS5"),
-        ("데이터 및 비동기 처리", "PostgreSQL, MongoDB, Redis, Celery, NATS, WebSocket"),
-        ("인프라 및 관측", "Docker, Kubernetes, Jenkins, Helm, Argo CD, OpenTelemetry"),
-    ]):
-        y = 569 + 20 * i
-        label(L, y, name, 11.3, INK, True)
-        label(L + 130, y, items, 11.5)
-
-    section(665, "학력 · 활동 · 자격")
-    entry(700, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 – 2025.08")
-    entry(731, "GDGoC 고려대학교", "Backend & AI 운영진", "2022년 하반기 – 2025.08")
-    label(L, 751, "클라우드·AI 세미나를 기획하고, 음성 코칭 서비스 Rendi(NE:XT CONTEST 금상)의 백엔드를 개발했습니다.",
-          11, TEXT, link=WEB + "#campus")
-    entry(790, "AWS Certified AI Practitioner", "Amazon Web Services", "2026.09 취득")
+    y += 21
+    heading(y, "학력 · 활동 · 자격")
+    entry(y + 32, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
+    entry(y + 67, "GDGoC 고려대학교", "백엔드·AI 운영진", "2022년 하반기 - 2025.08")
+    y = bullets(
+        y + 91,
+        "실시간 음성 코칭 서비스 Rendi의 백엔드를 개발해 NE:XT CONTEST에서 금상을 받았습니다.",
+        link=WEB + "#campus",
+    )
+    assert y + 38 < H - 45, "Resume exceeds the bottom margin"
+    entry(y + 38, "AWS Certified AI Practitioner", None, "2026.09 취득")
     doc.showPage()
     doc.save()
 
