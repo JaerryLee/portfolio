@@ -154,12 +154,12 @@ def resume():
 
     heading(137, "경력")
     entry(172, "NC AI", "AI Platform Engineer  ·  계약직", "2026.02 - 2026.11")
-    project(206, "agp-wiki", "문서 검색",
-            "중단된 문서 수집을 재개하고 AI 답변의 출처를 검증하는 기능을 개발했습니다.")
-    project(267, "vaetki", "AI 배너 서비스",
-            "배너 생성·편집 API를 개발하고 실패한 단계만 재시도하도록 설계했습니다.")
-    project(328, "agp-note", "사내 회의록 앱 단독 개발",
-            "Rust로 음성 처리를 구현하고 회의 요약에서 Jira 업무를 등록할 수 있게 했습니다.")
+    project(206, "agp-wiki", "문서 수집·출처 검증",
+            "Andrej Karpathy가 제안한 LLM Wiki를 기반으로 지식 관리 서비스를 공동 개발했습니다.")
+    project(267, "vaetki", "API 설계·AI 연동",
+            "상품 이미지를 활용한 AI 배너 생성·편집 기능의 백엔드를 개발했습니다.")
+    project(328, "agp-note", "AI 회의록·업무 지원 시스템",
+            "회의 음성을 자동으로 전사·저장하고 Jira 업무 등록을 지원하는 앱을 단독 개발했습니다.")
 
     entry(396, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
     detail(424, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
