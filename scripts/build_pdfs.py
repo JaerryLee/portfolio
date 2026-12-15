@@ -138,10 +138,13 @@ def resume():
         end = label(left + 14, y, sentence, 12.4, body, link=link)
         assert end <= right, sentence
 
-    def project(y, slug, scope, summary):
+    def project(y, slug, scope, *sentences):
         end = label(left + 14, y, PROJECTS[slug], 13, ink, bold=True, link=WEB + "#project/" + slug)
         label(end + 12, y, scope, 12, muted, medium=True)
-        detail(y + 26, summary)
+        for sentence in sentences:
+            y += 26
+            detail(y, sentence)
+        return y
 
     end = label(left, 64, "이정재", 28, ink, bold=True)
     label(end + 16, 63, "백엔드·AI 엔지니어", 16, body, medium=True)
@@ -152,19 +155,27 @@ def resume():
     # Keep the address legible on paper, too.
     label(right, 95, "jaerrylee.github.io/portfolio/", 11.6, muted, right=True, link=WEB)
 
-    heading(137, "경력")
-    entry(172, "NC AI", "AI Platform Engineer  ·  계약직", "2026.02 - 2026.11")
-    project(206, "agp-wiki", "문서 수집·출처 검증",
-            "Andrej Karpathy가 제안한 LLM Wiki를 기반으로 지식 관리 서비스를 공동 개발했습니다.")
-    project(267, "vaetki", "API 설계·AI 연동",
-            "상품 이미지를 활용한 AI 배너 생성·편집 기능의 백엔드를 개발했습니다.")
-    project(328, "agp-note", "회의 음성 자동 전사·저장 시스템 단독 개발",
-            "사내 Confluence·Jira와 연동하고, 사용자의 AI 서비스에 MCP로 회의록 기능을 제공했습니다.")
+    heading(133, "경력")
+    entry(168, "NC AI", "AI Platform Engineer  ·  계약직", "2026.02 - 2026.11")
+    y = project(
+        202, "agp-wiki", "문서 수집·출처 검증",
+        "Andrej Karpathy가 제안한 LLM Wiki를 기반으로 지식 관리 서비스를 공동 개발했습니다.",
+    )
+    y = project(
+        y + 35, "vaetki", "API 설계·AI 연동",
+        "상품 이미지를 활용한 AI 배너 생성·편집 기능의 백엔드를 개발했습니다.",
+    )
+    y = project(
+        y + 35, "agp-note", "AI 회의록·업무 지원 시스템",
+        "회의 음성을 화자별로 전사하고, 요약한 내용을 회의록으로 자동 저장하는 앱을 단독 개발했습니다.",
+        "사내 Confluence·Jira와 연동하고, 사용자의 AI 서비스에 MCP로 회의록 기능을 제공했습니다.",
+    )
 
-    entry(396, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
-    detail(424, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
+    entry(y + 40, "LG CNS", "클라우드 아키텍처 인턴", "2023.06 - 2023.08")
+    detail(y + 68, "Terraform과 AWS DMS로 인프라 자동화와 데이터 이전을 실습했습니다.")
 
-    heading(472, "기술 스택")
+    y += 110
+    heading(y, "기술 스택")
     skills = [
         ("언어·백엔드", ("Python", "Rust", "FastAPI", "Celery")),
         ("LLM·에이전트", ("LangChain", "LangGraph", "LiteLLM", "MCP")),
@@ -172,16 +183,17 @@ def resume():
         ("인프라·운영", ("AWS", "Docker", "Kubernetes", "OpenTelemetry")),
     ]
     for index, (area, technologies) in enumerate(skills):
-        y = 508 + 30 * index
-        assert y <= 610, "Leave space for education below the skills"
+        y += 34 if index == 0 else 30
         label(left, y, area, 12.2, ink, medium=True)
         label(left + 100, y, "  ·  ".join(technologies), 12.4, body)
 
-    heading(645, "학력 · 활동 · 자격")
-    entry(681, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
-    entry(719, "GDGoC 고려대학교", "백엔드·AI 운영진", "2022년 하반기 - 2025.08")
-    detail(747, "음성 코칭 서비스 Rendi 백엔드 개발  ·  NE:XT CONTEST 금상", link=WEB + "#campus")
-    entry(787, "AWS Certified AI Practitioner", None, "2026.09 취득")
+    y += 43
+    assert y + 142 < H - 45, "Resume exceeds the bottom margin"
+    heading(y, "학력 · 활동 · 자격")
+    entry(y + 36, "고려대학교", "수학과 학사 · 소프트웨어벤처 융합전공", "2019.03 - 2025.08")
+    entry(y + 74, "GDGoC 고려대학교", "백엔드·AI 운영진", "2022년 하반기 - 2025.08")
+    detail(y + 102, "음성 코칭 서비스 Rendi 백엔드 개발  ·  NE:XT CONTEST 금상", link=WEB + "#campus")
+    entry(y + 142, "AWS Certified AI Practitioner", None, "2026.09 취득")
     doc.showPage()
     doc.save()
 
